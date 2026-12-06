@@ -1,9 +1,10 @@
+import { WING_COLORS } from "../grid/colors";
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { paintGlitter } from "../glitter";
 import { isCoarsePointer, pixelRatio } from "../perf";
 
-const SPARK = ["#FE63A0", "#FE63A0", "#FFC1DC", "#FFFFFF", "#FF3D8E", "#D7BDC7"] as const;
+const SPARK = WING_COLORS;
 
 function pick<T>(items: readonly T[]) {
   return items[Math.floor(Math.random() * items.length)]!;

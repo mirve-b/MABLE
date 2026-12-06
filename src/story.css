@@ -1,0 +1,456 @@
+/* ---------- About, split in two: sticky titles on the left, words scrolling on the right ---------- */
+
+.st {
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #000;
+  color: #e9e3dc;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.st-anchor {
+  position: absolute;
+  top: 0;
+}
+
+/* ---------- left ---------- */
+
+.st-left {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  border-right: 1px solid rgb(233 227 220 / 0.08);
+  /* the free space for the wings: below the masthead, above the progress line */
+  --mast-top: clamp(84px, 11vh, 120px);
+  --free-top: calc(var(--mast-top) + 88px);
+  --free-bottom: clamp(60px, 9vh, 90px);
+  --free-h: calc(100svh - var(--free-top) - var(--free-bottom));
+  /* the wings are a crest in the top part of the free space; the title sits underneath, never on them */
+  --wings-top: calc(var(--free-top) + var(--free-h) * 0.05);
+  --wings-h: calc(var(--free-h) * 0.62);
+}
+
+.st-titles {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  /* the title zone: from just under the wing drips down to the progress line */
+  padding: calc(var(--wings-top) + var(--wings-h)) clamp(32px, 6vw, 96px) var(--free-bottom);
+}
+
+/* ghost number: huge outlined "01/02/03" behind the titles, the last digit rolls between steps */
+.st-ghost {
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.2em;
+  display: flex;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: min(56vh, 36vw);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(233 227 220 / 0.1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.st-ghost-window {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.st-ghost-roll {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--a, 0) * -1em);
+  transition: translate 1s cubic-bezier(0.7, -0.35, 0.25, 1.35);
+}
+
+/* Titles stack in one cell and cross-fade with a short slide: the old one drifts up and out,
+   the new one rises in a beat later. Only opacity + transform move, so it stays on the GPU. */
+.st-title {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.st-title.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+  pointer-events: auto;
+}
+
+.st-title.is-past {
+  transform: translateY(-32px);
+}
+
+/* the script word settles in just after its caps */
+.st-title .st-script,
+.st-title .st-zero-sub {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.st-title.is-on .st-script,
+.st-title.is-on .st-zero-sub {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+/* pink feathered wings spread behind the titles */
+.st-wings {
+  position: absolute;
+  left: 50%;
+  /* a crest under the masthead, sized to its slot so the title below always has clear space */
+  top: var(--wings-top);
+  width: min(86%, 660px, var(--wings-h) * 920 / 860);
+  aspect-ratio: 920 / 860;
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* big serif caps with a calligraphy word tucked across them */
+.st-display {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+
+.st-caps {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(56px, min(7.4vw, 13vh), 132px);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.st-script {
+  display: block;
+  margin-top: -0.42em;
+  font-family: "Pinyon Script", cursive;
+  font-size: clamp(60px, min(7vw, 12vh), 124px);
+  line-height: 1;
+  color: #f7c4d8;
+  translate: 0.9em 0;
+}
+
+.st-script.is-lead {
+  margin: 0 0 -0.36em;
+  translate: -1.1em 0;
+}
+
+/* --- 03: ZERO set huge in serif --- */
+.st-zero {
+  display: flex;
+  gap: 0.02em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(90px, min(11vw, 20vh), 200px);
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.st-zero > span {
+  display: block;
+}
+
+.st-zero-sub {
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: clamp(16px, 1.5vw, 24px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(233 227 220 / 0.75);
+}
+
+.st-zero-sub .st-script-word {
+  margin-right: 0.15em;
+  font-size: 1.9em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* step counter + a thin line that fills as you go */
+.st-progress {
+  position: absolute;
+  left: clamp(32px, 4vw, 60px);
+  bottom: clamp(28px, 6vh, 56px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  color: #f7c4d8;
+}
+
+.st-count.is-total {
+  color: #6b6467;
+}
+
+.st-track {
+  position: relative;
+  width: 120px;
+  height: 1px;
+  background: rgb(233 227 220 / 0.14);
+}
+
+.st-track i {
+  position: absolute;
+  inset: 0;
+  background: #f7c4d8;
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition: transform 0.8s var(--ease);
+}
+
+/* ---------- right ---------- */
+
+.st-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(40px, 7vw, 120px);
+}
+
+.st-step > * {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 0.8s ease,
+    translate 0.9s var(--ease);
+}
+
+.st-step > :nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.st-step > :nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+.st-step > :nth-child(4) {
+  transition-delay: 0.24s;
+}
+
+.st-step.is-seen > * {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* the step you're not reading dims a little, so the eye stays on the current one */
+.st-step {
+  transition: opacity 0.6s ease;
+}
+
+.st-step.is-seen:not(.is-active) {
+  opacity: 0.35;
+}
+
+/* kicker: small serif caps between hairlines, like a section head in a paper */
+.st-kicker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 30em;
+  margin: 0 0 26px;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: #f7c4d8;
+}
+
+.st-kicker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(233 227 220 / 0.22);
+}
+
+.st-copy {
+  max-width: 15em;
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(34px, 3.4vw, 58px);
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  color: #e9e3dc;
+}
+
+.st-script-word {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.12em;
+  line-height: 0.8;
+  color: #f7c4d8;
+}
+
+.st-copy.is-small {
+  max-width: 30em;
+  margin-top: 22px;
+  font-weight: 400;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+  text-align: justify;
+  hyphens: auto;
+  color: rgb(233 227 220 / 0.68);
+}
+
+/* a newspaper drop cap on the first paragraph */
+.st-copy.is-dropcap::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-size: 3.6em;
+  line-height: 0.8;
+  color: #e9e3dc;
+}
+
+.st-lead {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(52px, 5.6vw, 96px);
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.st-lead .st-script-word {
+  margin-left: 0.05em;
+  font-size: 1.15em;
+  text-transform: none;
+}
+
+/* what we make: an index with hairlines and numbers, like a table of contents */
+.st-tags {
+  max-width: 30em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(233 227 220 / 0.22);
+}
+
+.st-tags li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid rgb(233 227 220 / 0.22);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+  transition:
+    color 0.3s ease,
+    padding 0.4s var(--ease);
+}
+
+.st-tags li:hover {
+  padding-left: 14px;
+  color: #f7c4d8;
+}
+
+.st-tags i {
+  font-style: italic;
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
+  color: rgb(233 227 220 / 0.45);
+}
+
+/* one satin bow per step, tied near the words */
+.st-sticker {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+
+.st-sticker.is-bow-a {
+  right: 14%;
+  bottom: 24%;
+  width: clamp(70px, 7vw, 120px);
+  rotate: -12deg;
+}
+
+.st-sticker.is-bow-b {
+  right: 12%;
+  bottom: 26%;
+  width: clamp(60px, 5.5vw, 96px);
+  rotate: 9deg;
+}
+
+.st-sticker.is-bow-c {
+  right: 16%;
+  bottom: 18%;
+  width: clamp(56px, 5vw, 88px);
+  rotate: -6deg;
+}
+
+.st-step.is-seen > .st-sticker {
+  transition-delay: 0.3s;
+}
+
+/* very narrow desktop windows: the sticky title page is dropped, the words take the full width */
+@media (max-width: 640px) {
+  .st {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st-left {
+    display: none;
+  }
+
+  .st-step {
+    padding: 0 clamp(28px, 8vw, 80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-title,
+  .st-title *,
+  .st-ghost-roll,
+  .st-step,
+  .st-step > *,
+  .st-track i {
+    transition: none !important;
+  }
+
+  .st-step > * {
+    opacity: 1;
+    translate: none;
+  }
+}

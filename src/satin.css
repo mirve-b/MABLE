@@ -1,0 +1,43 @@
+/* ---------- satin bow sticker and the torn-paper edge ---------- */
+
+.satin-bow {
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* torn edge: as tall as the old garland row, so the paper sits where it always did */
+.torn-edge {
+  position: relative;
+  width: 100%;
+  height: calc(min(80vw, 1040px) * 0.2137);
+  pointer-events: none;
+}
+
+/* torn paper peeking out from behind the black page */
+.satin-paper,
+.satin-ink {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.satin-paper {
+  z-index: 0;
+  top: calc(30% - 66px);
+  height: 160px;
+  background: var(--paper) top center / 100% auto no-repeat;
+  filter: drop-shadow(0 -2px 6px rgb(0 0 0 / 0.35));
+}
+
+/* the black page lies on top: a straight edge right at the seam, the torn paper tucked behind it */
+.satin-ink {
+  z-index: 0;
+  top: 30%;
+  bottom: -2px;
+  background: #000;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 0.6);
+}

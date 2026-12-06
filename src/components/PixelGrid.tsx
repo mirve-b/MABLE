@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { COLS, ROWS } from "../grid/constants";
 import { isCellOn, type MaskName } from "../grid/masks";
 import { usePixelGlitches } from "../hooks/usePixelGlitches";
@@ -81,7 +81,8 @@ export function PixelGrid({
     [drawn, pace],
   );
 
-  const glitches = usePixelGlitches(onIds, offNearby, glitch && phase === "idle");
+  const gridRef = useRef<HTMLDivElement>(null);
+  usePixelGlitches(gridRef, onIds, offNearby, glitch && phase === "idle");
 
   useEffect(() => {
     if (phase !== "enter") return;
@@ -96,11 +97,10 @@ export function PixelGrid({
   }, [phase, onLeft, pace]);
 
   return (
-    <div className={`pixel-grid is-${phase}`} aria-hidden="true">
+    <div className={`pixel-grid is-${phase}`} ref={gridRef} aria-hidden="true">
       {drawn.map((cell, drawIndex) => {
         const { index, col, row } = cell;
         const on = isCellOn(mask, col, row);
-        const glitch = glitches[index];
         const leaving = on && phase === "leave";
         const entering = on && phase !== "leave";
         const timing = timings[drawIndex]!;
@@ -108,11 +108,11 @@ export function PixelGrid({
         return (
           <span
             key={index}
+            data-cell={index}
             className={[
               "pixel-cross",
               entering ? "is-on" : "",
               leaving ? "is-leaving" : "",
-              glitch ? "is-glitching" : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -124,7 +124,6 @@ export function PixelGrid({
                 "--intro-duration": `${timing.inDur}s`,
                 "--out-delay": `${timing.outDelay}s`,
                 "--out-duration": `${timing.outDur}s`,
-                "--glitch-color": glitch?.color ?? "#FE63A0",
                 backgroundColor: "var(--pixel)",
               } as CSSProperties
             }

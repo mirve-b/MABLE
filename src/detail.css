@@ -1,0 +1,326 @@
+/* ---------- Case study (/work/:slug) and service (/services/:slug) pages ---------- */
+
+.dt {
+  --tone: #f7c4d8;
+  box-sizing: border-box;
+  max-width: 1240px;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 132px clamp(20px, 6vw, 88px) 96px;
+  background: #000;
+  color: #e9e3dc;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.dt > * {
+  animation: ct-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.dt > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.dt > :nth-child(n + 3) {
+  animation-delay: 0.16s;
+}
+
+.dt-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(56px, 10vw, 168px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.dt-lede {
+  margin-top: clamp(20px, 3vh, 32px);
+}
+
+.dt a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dt-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 36px;
+  padding: 12px 22px 13px;
+  border: 2px solid #000;
+  border-radius: 999px;
+  background: #506c82;
+  color: #e9e3dc;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease;
+}
+
+.dt-cta:hover {
+  transform: translateY(-2px);
+}
+
+/* client / year / services / live */
+.dt-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 24px;
+  margin: clamp(40px, 6vh, 64px) 0 0;
+  padding: 20px 0;
+  border-top: 1px solid rgb(233 227 220 / 0.16);
+  border-bottom: 1px solid rgb(233 227 220 / 0.16);
+}
+
+.dt-meta dt {
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8d8d8d;
+}
+
+.dt-meta dd {
+  margin: 0;
+  font-size: 15px;
+  color: #e9e3dc;
+}
+
+.dt-meta a {
+  color: #f7c4d8;
+}
+
+.dt-meta a:hover {
+  color: #e9e3dc;
+}
+
+/* image placeholders until the real shots go in */
+.dt-shot {
+  aspect-ratio: 4 / 3;
+  border: 2px solid #000;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(247 196 216 / 0.16), transparent 60%),
+    radial-gradient(90% 80% at 90% 100%, rgb(163 184 200 / 0.14), transparent 60%),
+    #111012;
+}
+
+.dt-shot.is-wide {
+  aspect-ratio: 16 / 9;
+  margin-top: clamp(40px, 7vh, 72px);
+}
+
+.dt-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 2vw, 28px);
+  margin-top: clamp(48px, 8vh, 96px);
+}
+
+.dt-rows {
+  margin-top: clamp(48px, 8vh, 96px);
+}
+
+.dt-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(20px, 4vw, 64px);
+  padding: clamp(22px, 3.4vh, 36px) 0;
+  border-top: 1px solid rgb(233 227 220 / 0.12);
+}
+
+.dt-row:last-child {
+  border-bottom: 1px solid rgb(233 227 220 / 0.12);
+}
+
+.dt-label {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.dt-label span,
+.dt-n {
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #8d8d8d;
+}
+
+.dt-row p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #c9c1c4;
+}
+
+.dt-next {
+  display: block;
+  margin-top: clamp(64px, 12vh, 140px);
+  padding-top: 28px;
+  border-top: 1px solid rgb(233 227 220 / 0.16);
+}
+
+.dt-next-kicker,
+.dt-kicker {
+  display: block;
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.dt-next-name {
+  display: inline-block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(44px, 7vw, 112px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: #e9e3dc;
+  transition:
+    color 0.25s ease,
+    transform 0.4s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.dt-next:hover .dt-next-name {
+  color: #f7c4d8;
+  transform: translateX(12px);
+}
+
+.dt-back {
+  display: inline-block;
+  margin-top: 28px;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8d8d8d !important;
+}
+
+.dt-back:hover {
+  color: #f7c4d8 !important;
+}
+
+/* ---------- service page: a few direct lines, no big headings ---------- */
+.dt.svd {
+  max-width: 880px;
+  padding-top: clamp(140px, 22vh, 220px);
+}
+
+.svd-kicker {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin: 0 0 clamp(28px, 5vh, 44px);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8d8d8d;
+}
+
+.svd-kicker h1 {
+  margin: 0;
+  font: inherit;
+  color: var(--tone);
+}
+
+.svd-story p {
+  margin: 0 0 0.7em;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.5;
+  color: #c9c1c4;
+}
+
+.svd-story p:first-child {
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.3;
+  color: #e9e3dc;
+}
+
+.svd-pitch {
+  margin: clamp(28px, 5vh, 44px) 0 0;
+  padding-top: clamp(24px, 4vh, 36px);
+  border-top: 1px solid rgb(233 227 220 / 0.14);
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.5;
+  color: var(--tone);
+}
+
+.svd-tags {
+  margin: 14px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8d8d8d;
+}
+
+.svd-cta {
+  margin-top: clamp(32px, 6vh, 52px);
+}
+
+.svd-also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: baseline;
+  margin-top: clamp(56px, 10vh, 96px);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.svd-also span {
+  color: #5f5b5d;
+}
+
+.svd-also a {
+  color: #c9c1c4;
+  transition: color 0.25s ease;
+}
+
+.svd-also a:hover {
+  color: var(--tone);
+}
+
+@media (max-width: 760px) {
+  .dt {
+    padding-top: 104px;
+  }
+
+  .dt-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dt.svd {
+    padding-top: 112px;
+  }
+
+  .dt-shots {
+    grid-template-columns: 1fr;
+  }
+
+  .dt-row p {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt > * {
+    animation: none;
+  }
+}

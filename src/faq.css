@@ -20,7 +20,7 @@
   margin-top: 30px;
   padding-bottom: 4px;
   border-bottom: 1px solid currentColor;
-  color: #fe63a0;
+  color: #f7c4d8;
   font-size: 13px;
   letter-spacing: 0.18em;
   text-decoration: none;
@@ -39,23 +39,23 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid #2a2628;
+  border-top: 1px solid #1d1a1c;
 }
 
 .faq-item {
-  border-bottom: 1px solid #2a2628;
+  border-bottom: 1px solid #1d1a1c;
 }
 
 .faq-q {
   display: grid;
   grid-template-columns: 34px 1fr 18px;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
   width: 100%;
-  padding: 24px 0;
+  padding: 30px 0;
   border: 0;
   background: none;
-  color: #f3ecee;
+  color: #e9e3dc;
   font: inherit;
   font-size: clamp(17px, 1.6vw, 21px);
   text-align: left;
@@ -63,28 +63,34 @@
 }
 
 .faq-q:focus-visible {
-  outline: 2px solid #ffc1dc;
+  outline: 2px solid #f7c4d8;
   outline-offset: 4px;
 }
 
 .faq-n {
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: #6b6467;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: #9a9396;
   transition: color 0.25s ease;
 }
 
 .faq-text {
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(17px, 1.3vw, 19px);
+  color: #d9d2d5;
   transition: color 0.25s ease;
 }
 
 .faq-q:hover .faq-text,
 .faq-item.is-open .faq-text {
-  color: #fff;
+  color: #e9e3dc;
 }
 
 .faq-item.is-open .faq-n {
-  color: #fe63a0;
+  color: #f7c4d8;
 }
 
 /* plus that turns into a minus */
@@ -102,7 +108,7 @@
   top: 50%;
   width: 14px;
   height: 1.5px;
-  background: #fe63a0;
+  background: #f7c4d8;
   transform: translateY(-50%);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -134,9 +140,9 @@
   max-width: 34em;
   margin: 0;
   padding: 0 32px 26px 48px;
-  font-size: 15px;
-  line-height: 1.65;
-  color: #9a9396;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #c9c1c4;
   opacity: 0;
   transform: translateY(-6px);
   transition:

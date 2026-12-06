@@ -18,8 +18,9 @@ uniform float uTime;
 uniform float uCell;
 uniform sampler2D uTrailMap;
 
-const vec3 HOT = vec3(0.996, 0.388, 0.627);
-const vec3 BABY = vec3(1.0, 0.757, 0.863);
+// the wing palette (see WING_COLORS): baby pink #F7C4D8 and blush #F1C9DA lead
+const vec3 HOT = vec3(0.969, 0.769, 0.847);
+const vec3 BABY = vec3(0.945, 0.788, 0.855);
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -27,13 +28,13 @@ float hash(vec2 p) {
   return fract(p.x * p.y);
 }
 
+// weighted like the wings: ~1/3 baby pink, ~1/4 blush, ~1/5 white, a little rose, a touch of dusk blue
 vec3 pastel(float h) {
   vec3 c = HOT;
-  c = mix(c, BABY, step(0.16, h));
-  c = mix(c, vec3(0.639, 0.722, 0.784), step(0.34, h));
-  c = mix(c, vec3(0.835, 0.816, 0.678), step(0.5, h));
-  c = mix(c, vec3(0.851, 0.851, 0.851), step(0.66, h));
-  c = mix(c, vec3(0.843, 0.741, 0.780), step(0.82, h));
+  c = mix(c, BABY, step(0.36, h));
+  c = mix(c, vec3(1.0, 1.0, 1.0), step(0.6, h));
+  c = mix(c, vec3(0.878, 0.404, 0.604), step(0.8, h));
+  c = mix(c, vec3(0.639, 0.722, 0.784), step(0.92, h));
   return c;
 }
 
@@ -230,6 +231,8 @@ export function LiquidBackground({ className }: Props) {
     const cursor = { x: 0.5, y: 0.5 };
     const from = { x: 0.5, y: 0.5 };
     let stamp = 0;
+    // the trail fades out over ~2.5s; after that the canvas is empty, so stop drawing until the mouse moves
+    let lastStampAt = -Infinity;
     let raf = 0;
     let cellPx = 8;
     const started = performance.now();
@@ -324,7 +327,9 @@ export function LiquidBackground({ className }: Props) {
       gl.useProgram(program);
       gl.bindTexture(gl.TEXTURE_2D, targets[readIndex]!.tex);
       gl.uniform2f(resolution, canvas.width, canvas.height);
-      gl.uniform1f(time, reduce ? 8 : (now - started) / 1000);
+      // keep the clock small: the colour flicker hashes it on the GPU, and a large time (a page left
+      // open a while) loses float precision until every square picks the same colour, pink
+      gl.uniform1f(time, reduce ? 8 : ((now - started) / 1000) % 8.3);
       gl.uniform1f(cell, cellPx);
       gl.uniform1i(trailMap, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -341,6 +346,7 @@ export function LiquidBackground({ className }: Props) {
       cursor.x = x;
       cursor.y = y;
       stamp = 1;
+      lastStampAt = performance.now();
     };
 
     const onLost = (event: Event) => {
@@ -360,7 +366,7 @@ export function LiquidBackground({ className }: Props) {
       scheduleStitch();
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
-        if (document.hidden || !wandLive()) return;
+        if (document.hidden || !wandLive() || now - lastStampAt > 3200) return;
         draw(now);
       };
       raf = requestAnimationFrame(loop);

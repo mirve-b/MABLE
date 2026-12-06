@@ -129,10 +129,10 @@ export type MaskName = keyof typeof MASKS;
 
 export const MASK_ORDER: MaskName[] = [
   "mable",
-  "cat",
-  "symbols",
-  "heart",
   "rabbit",
+  "cat",
+  "heart",
+  "symbols",
 ];
 
 export function isCellOn(mask: MaskName, col: number, row: number): boolean {

@@ -1,11 +1,16 @@
-import { useLayoutEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { SERVICES } from "../content";
 import { CursorFx } from "./CursorFx";
 import { Nav } from "./Nav";
-import { useCursorFx } from "../hooks/useCursorFx";
 import { isCoarsePointer } from "../perf";
 import "../contact.css";
 
 const NEEDS = ["Design", "Development", "Content", "Not sure yet"] as const;
+// each need lights up in its service colour from the home page; "not sure" stays soft white
+const NEED_TONE: Record<string, string> = Object.fromEntries([
+  ...SERVICES.map((s) => [s.title, s.tone]),
+  ["Not sure yet", "#e9e3dc"],
+]);
 
 type Draft = {
   name: string;
@@ -21,7 +26,6 @@ function isEmail(value: string) {
 }
 
 export function ContactPage() {
-  const cursor = useCursorFx();
   const coarse = isCoarsePointer();
   const [draft, setDraft] = useState<Draft>(() => {
     const need = new URLSearchParams(window.location.search).get("need");
@@ -38,24 +42,62 @@ export function ContactPage() {
     };
   }, [coarse]);
 
-  const set = (key: "name" | "email" | "note", value: string) =>
-    setDraft((current) => ({ ...current, [key]: value }));
+  const [step, setStep] = useState(0);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const first = draft.name.trim().split(" ")[0];
 
-  const toggle = (need: string) =>
+  const set = (key: "name" | "email" | "note", value: string) => {
+    setError("");
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const toggle = (need: string) => {
+    setError("");
     setDraft((current) => ({
       ...current,
       needs: current.needs.includes(need)
         ? current.needs.filter((item) => item !== need)
         : [...current.needs, need],
     }));
+  };
 
-  const submit = (event: FormEvent) => {
+  const STEPS = [
+    {
+      q: <>First, what should we <em className="ct-script">call you?</em></>,
+      check: () => (draft.name.trim() ? "" : "Just a first name is fine."),
+    },
+    {
+      q: <>Nice to meet you, {first || "you"}. Where do we <em className="ct-script">write back?</em></>,
+      check: () => (isEmail(draft.email) ? "" : "We need a real email to write back."),
+    },
+    {
+      q: <>What can we <em className="ct-script">make</em> for you?</>,
+      check: () => (draft.needs.length ? "" : "Pick one, or “Not sure yet”."),
+    },
+    {
+      q: <>Tell us about the <em className="ct-script">idea.</em></>,
+      check: () => (draft.note.trim() ? "" : "A line or two is plenty."),
+    },
+  ];
+  const last = step === STEPS.length - 1;
+
+  // put the cursor straight into each new question's box
+  useEffect(() => {
+    if (!sent) field.current?.focus({ preventScroll: true });
+  }, [step, sent]);
+
+  const next = (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.name.trim()) return setError("What should we call you?");
-    if (!isEmail(draft.email)) return setError("We need a real email to write back.");
-    if (!draft.note.trim()) return setError("Tell us a little about the idea.");
+    const problem = STEPS[step]!.check();
+    if (problem) return setError(problem);
     setError("");
-    setSent(true);
+    if (last) setSent(true);
+    else setStep(step + 1);
+  };
+
+  const back = () => {
+    setError("");
+    setStep(Math.max(0, step - 1));
   };
 
   return (
@@ -63,18 +105,14 @@ export function ContactPage() {
       <Nav />
       <main className="ct">
         <section className="ct-intro">
-          <p className="ct-kicker">
-            <span className="ct-pixel" aria-hidden="true" />
-            Contact
-          </p>
           <h1 className="ct-title">
-            So... what’s
+            So… what’s
             <br />
-            the big idea?
+            the big <em className="ct-script">idea?</em>
           </h1>
           <p className="ct-lede">
-            A brand, a website, an app, or a strange little idea you’ve been sitting on. Tell us a bit and we’ll
-            take it from there.
+            A brand, a website, an app, or a strange little idea you’ve been sitting on. Four quick questions and
+            we’ll take it from there.
           </p>
         </section>
 
@@ -82,73 +120,102 @@ export function ContactPage() {
           {sent ? (
             <div className="ct-done">
               <span className="ct-pixel is-big" aria-hidden="true" />
-              <h2>Got it, {draft.name.trim().split(" ")[0]}.</h2>
+              <h2>Got it, {first}.</h2>
               <p>We’ll write back to {draft.email.trim()} soon.</p>
               <a className="ct-back" href="/">
                 Back to Mable
               </a>
             </div>
           ) : (
-            <form className="ct-form" onSubmit={submit} noValidate>
-              <div className="ct-row">
-                <label className="ct-field">
-                  <span>Name</span>
+            <form className="ct-form" onSubmit={next} noValidate>
+              <div className="ct-progress" aria-hidden="true">
+                <span>{String(step + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}</span>
+                <i style={{ "--p": (step + 1) / STEPS.length } as CSSProperties} />
+              </div>
+
+              <div className="ct-step" key={step}>
+                <label className="ct-q" htmlFor="ct-answer" id="ct-question">
+                  {STEPS[step]!.q}
+                </label>
+
+                {step === 0 && (
                   <input
+                    id="ct-answer"
+                    ref={field}
+                    className="ct-input"
                     name="name"
+                    placeholder="Your name"
                     autoComplete="name"
                     value={draft.name}
                     onChange={(event) => set("name", event.target.value)}
                   />
-                </label>
-                <label className="ct-field">
-                  <span>Email</span>
+                )}
+                {step === 1 && (
                   <input
+                    id="ct-answer"
+                    ref={field}
+                    className="ct-input"
                     name="email"
                     type="email"
+                    inputMode="email"
+                    placeholder="you@email.com"
                     autoComplete="email"
                     value={draft.email}
                     onChange={(event) => set("email", event.target.value)}
                   />
-                </label>
+                )}
+                {step === 2 && (
+                  <div className="ct-chips" role="group" aria-labelledby="ct-question">
+                    {NEEDS.map((need) => {
+                      const on = draft.needs.includes(need);
+                      return (
+                        <button
+                          key={need}
+                          type="button"
+                          className={on ? "ct-chip is-on" : "ct-chip"}
+                          style={{ "--tone": NEED_TONE[need] } as CSSProperties}
+                          aria-pressed={on}
+                          onClick={() => toggle(need)}
+                        >
+                          <span className="ct-tick" aria-hidden="true" />
+                          {need}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {step === 3 && (
+                  <textarea
+                    id="ct-answer"
+                    ref={field}
+                    className="ct-input is-area"
+                    name="note"
+                    rows={3}
+                    value={draft.note}
+                    placeholder="What are you making, when do you need it, anything we should know?"
+                    onChange={(event) => set("note", event.target.value)}
+                    onKeyDown={(event) => {
+                      // Enter sends, Shift+Enter makes a new line
+                      if (event.key === "Enter" && !event.shiftKey) next(event);
+                    }}
+                  />
+                )}
               </div>
 
-              <fieldset className="ct-needs">
-                <legend>What do you need?</legend>
-                <div className="ct-chips">
-                  {NEEDS.map((need) => {
-                    const on = draft.needs.includes(need);
-                    return (
-                      <button
-                        key={need}
-                        type="button"
-                        className={on ? "ct-chip is-on" : "ct-chip"}
-                        aria-pressed={on}
-                        onClick={() => toggle(need)}
-                      >
-                        {need}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <label className="ct-field">
-                <span>Tell us about it</span>
-                <textarea
-                  name="note"
-                  rows={4}
-                  value={draft.note}
-                  placeholder="What are you making, when do you need it, anything we should know?"
-                  onChange={(event) => set("note", event.target.value)}
-                />
-              </label>
+              <p className="ct-error" role="alert">
+                {error}
+              </p>
 
               <div className="ct-foot">
-                <p className="ct-error" role="alert">
-                  {error}
-                </p>
+                {step > 0 ? (
+                  <button className="ct-prev" type="button" onClick={back}>
+                    <span aria-hidden="true">←</span> Back
+                  </button>
+                ) : (
+                  <span />
+                )}
                 <button className="ct-send" type="submit">
-                  Send it
+                  {last ? "Send it" : "Next"}
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
@@ -156,15 +223,7 @@ export function ContactPage() {
           )}
         </section>
       </main>
-      {!coarse && (
-        <CursorFx
-          x={cursor.x}
-          y={cursor.y}
-          visible={cursor.visible}
-          bursts={cursor.bursts}
-          onBurstDone={cursor.onBurstDone}
-        />
-      )}
+      {!coarse && <CursorFx />}
     </>
   );
 }

@@ -2,47 +2,88 @@
 
 .ft {
   --pixel: var(--m-baby);
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   position: relative;
   z-index: 1;
   margin: clamp(96px, 14vh, 150px) 0 0;
-  padding: 0 var(--edge) 26px;
-  background: var(--m-ink);
+  background: #000;
   color: var(--m-text);
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
 }
 
-/* a pink hairline that fades out to both sides */
-.ft::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--m-hot) 30%, var(--m-baby) 70%, transparent);
-  opacity: 0.7;
+/* the panel that takes over the screen: a framed card that grows to fill the window when you arrive */
+.ft-sheet {
+  display: flex;
+  flex-direction: column;
+  /* everything sits as one block in the middle of the screen, clear of the nav */
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(96px, 13vh, 130px) var(--edge) clamp(32px, 6vh, 64px);
+  border: 1px solid rgb(247 196 216 / 0.35);
+  border-radius: 32px;
+  background: #0b0a0b;
+  transform: scale(0.88);
+  transform-origin: 50% 0;
+  transition:
+    transform 1s var(--ease),
+    border-radius 1s var(--ease),
+    border-color 0.8s ease,
+    background-color 0.8s ease;
 }
 
-/* ---------- top band: logo + the big ask ---------- */
+.ft.is-in .ft-sheet {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--m-ink);
+  transform: none;
+}
+
+/* the links, the ask and the legal line come in one after another (order set by --k in Shared.tsx) */
+.ft-label,
+.ft-col a,
+.ft-cta,
+.ft-legal {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 0.6s ease,
+    translate 0.7s var(--ease);
+}
+
+.ft.is-in .ft-label,
+.ft.is-in .ft-col a,
+.ft.is-in .ft-cta,
+.ft.is-in .ft-legal {
+  --delay: calc(0.35s + var(--k, 0) * 45ms);
+  opacity: 1;
+  translate: 0 0;
+  /* only the entrance waits its turn; hover colour changes stay instant */
+  transition:
+    opacity 0.6s ease var(--delay),
+    translate 0.7s var(--ease) var(--delay),
+    color 0.25s ease;
+}
+
+/* ---------- top band: the big ask on the left, the links right next to it ---------- */
 
 .ft-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-  padding: clamp(48px, 8vh, 80px) 0 clamp(40px, 6vh, 60px);
-  border-bottom: 1px solid var(--m-line);
-}
-
-.ft .footer-mark {
-  width: min(320px, 70vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: clamp(40px, 6vw, 96px);
+  padding: 0 0 clamp(40px, 6vh, 64px);
 }
 
 .ft-tag {
-  margin: 16px 0 0;
-  font-size: 15px;
+  max-width: 30em;
+  margin-top: 10px;
+  font-size: 13px;
   line-height: 1.6;
+  /* spaced caps, like the studio line in the nav */
+  letter-spacing: 0.22em;
   color: var(--m-muted);
 }
 
@@ -51,8 +92,8 @@
   justify-items: end;
   gap: 10px;
   color: var(--m-text);
-  text-decoration: none;
   text-align: right;
+  text-decoration: none;
 }
 
 .ft-cta-kicker {
@@ -63,15 +104,25 @@
 }
 
 .ft-cta-big {
-  font-weight: 200;
-  font-size: clamp(30px, 4.2vw, 60px);
-  line-height: 1.05;
-  letter-spacing: 0.01em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(32px, 4.4vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e9e3dc;
 }
 
+/* "iconic" in script, the site's caps + calligraphy pairing */
 .ft-cta-big em {
+  font-family: "Pinyon Script", cursive;
   font-style: normal;
-  color: var(--m-hot);
+  font-weight: 400;
+  font-size: 1.2em;
+  line-height: 0.8;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #f7c4d8;
 }
 
 .ft-cta-big span {
@@ -90,13 +141,13 @@
   outline-offset: 4px;
 }
 
-/* ---------- columns ---------- */
+/* ---------- link columns ---------- */
 
 .ft-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr;
+  grid-template-columns: 1fr 1fr;
   gap: 40px;
-  padding: clamp(36px, 6vh, 56px) 0;
+  padding-top: 6px;
 }
 
 .ft-col {
@@ -160,76 +211,85 @@
   translate: 3px -3px;
 }
 
-/* ---------- the palette chips ---------- */
+/* ---------- the stitched mark: hover stirs it up and bursts pixels, a tap swaps the design ---------- */
 
-.ft-chips {
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.ft-stage {
+  display: grid;
+  /* a full-width column, so the mark can size itself against the page width */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(24px, 5vh, 56px) 0 clamp(28px, 5vh, 48px);
 }
 
-.ft-chip {
+.ft-mark {
   position: relative;
-  width: 30px;
-  height: 30px;
-  background: var(--c);
-  box-shadow: inset 0 0 0 1px rgb(243 236 238 / 0.18);
-  cursor: default;
-  transition: translate 0.25s ease;
+  display: block;
+  /* as big as the leftover space allows: up to 720px wide, never pushing the footer past one screen */
+  width: min(100%, 720px, (100svh - 600px) * 1.9);
+  min-width: min(100%, 360px);
+  aspect-ratio: 421 / 221;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.ft-chip:hover {
-  translate: 0 -4px;
+.ft-mark:focus-visible {
+  outline: 2px solid var(--m-baby);
+  outline-offset: 6px;
 }
 
-.ft-chip-tip {
+.stitch-canvas {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  padding: 6px 10px;
-  border: 1px solid var(--m-line);
-  border-radius: 6px;
-  background: var(--m-ink-2);
-  color: var(--m-text);
-  font-size: 12px;
-  white-space: nowrap;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ft-hint {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--m-muted);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ft-hint .is-hover {
+    display: none;
+  }
+}
+
+/* sparks thrown off the mark (StitchSparkles): a fixed full-window layer */
+.stitch-sparkles {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pixel-spark {
+  position: absolute;
+  display: block;
   opacity: 0;
   pointer-events: none;
-  translate: -50% 4px;
-  transition:
-    opacity 0.2s ease,
-    translate 0.2s ease;
+  will-change: transform, opacity;
 }
 
-.ft-chip-tip b {
-  margin-left: 6px;
-  font-weight: 300;
-  color: var(--m-muted);
+.pixel-spark.is-glint,
+.pixel-spark.is-diamond {
+  box-shadow: 0 0 8px color-mix(in srgb, currentColor 70%, transparent);
 }
 
-.ft-chip:hover .ft-chip-tip {
-  opacity: 1;
-  translate: -50% 0;
-}
-
-.ft-fact {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 0;
-  font-size: 14px;
-  color: var(--m-muted);
-}
-
-.ft-stitch {
-  flex: none;
-  width: 14px;
-  aspect-ratio: 92 / 82;
-  background: var(--m-hot);
-  -webkit-mask: url("./assets/pixel.svg") center / contain no-repeat;
-  mask: url("./assets/pixel.svg") center / contain no-repeat;
+.pixel-spark.is-cross {
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 5px rgb(224 103 154 / 0.55));
 }
 
 /* ---------- legal line ---------- */
@@ -238,8 +298,8 @@
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  padding-top: 22px;
-  border-top: 1px solid var(--m-line);
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--m-line);
   font-size: 13px;
   color: var(--m-muted);
 }
@@ -262,23 +322,19 @@
   }
 
   .ft-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 34px;
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 
+  /* phones: the ask comes first, then the links */
   .ft-cta {
+    order: -1;
     justify-items: start;
     text-align: left;
   }
 
   .ft-grid {
-    grid-template-columns: 1fr 1fr;
     gap: 34px 24px;
-  }
-
-  .ft-palette {
-    grid-column: 1 / -1;
   }
 
   .ft-col a::before {
@@ -291,8 +347,63 @@
     gap: 6px;
     text-align: center;
   }
+}
 
-  .ft-chip-tip {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .ft-sheet,
+  .ft-label,
+  .ft-col a,
+  .ft-cta,
+  .ft-legal {
+    transition: none;
   }
+}
+
+/* ---------- phone footer: simple, nothing moves ---------- */
+
+.ft.is-simple {
+  margin-top: 72px;
+}
+
+.ft.is-simple .ft-sheet {
+  min-height: 0;
+  padding: 56px 22px 28px;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  transform: none;
+  transition: none;
+}
+
+.ft.is-simple .ft-label,
+.ft.is-simple .ft-col a,
+.ft.is-simple .ft-cta,
+.ft.is-simple .ft-legal {
+  opacity: 1;
+  translate: none;
+  transition: color 0.25s ease;
+}
+
+.ft.is-simple .ft-top {
+  gap: 36px;
+  padding-bottom: 32px;
+}
+
+.ft.is-simple .ft-cta-big {
+  font-size: clamp(32px, 9.5vw, 44px);
+}
+
+.ft.is-simple .ft-legal {
+  padding-bottom: 20px;
+}
+
+/* a small stitched wordmark to sign off */
+.ft-wordmark {
+  display: block;
+  width: min(62%, 240px);
+  aspect-ratio: 12587 / 1962;
+  margin: 28px auto 0;
+  background: #f1c9da;
+  -webkit-mask: url("./assets/deco/mable.svg") center / contain no-repeat;
+  mask: url("./assets/deco/mable.svg") center / contain no-repeat;
 }

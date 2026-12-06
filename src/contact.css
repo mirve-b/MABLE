@@ -5,16 +5,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
-  gap: clamp(40px, 7vw, 120px);
+  gap: clamp(56px, 9vw, 160px);
   min-height: 100vh;
   min-height: 100svh;
   max-width: 1240px;
   margin: 0 auto;
   padding: 120px clamp(20px, 6vw, 88px) 64px;
   background: #000;
-  color: #f3ecee;
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
+  color: #e9e3dc;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
 }
 
 html.is-contact,
@@ -52,18 +52,19 @@ html.is-contact body {
   align-items: center;
   gap: 10px;
   margin: 0 0 22px;
-  font-size: 12px;
-  letter-spacing: 0.32em;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #fe63a0;
+  color: #f7c4d8;
 }
 
 .ct-pixel {
   display: inline-block;
   width: 8px;
   height: 8px;
-  background: #fe63a0;
-  box-shadow: 0 0 10px rgb(254 99 160 / 0.7);
+  background: #f1c9da;
+  box-shadow: 0 0 10px rgb(241 201 218 / 0.7);
   animation: ct-blink 1.6s steps(2, end) infinite;
 }
 
@@ -80,100 +81,139 @@ html.is-contact body {
 
 .ct-title {
   margin: 0;
-  font-weight: 200;
-  font-size: clamp(40px, 5.4vw, 76px);
-  line-height: 1.02;
-  letter-spacing: 0.01em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.ct-script {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-size: 1.05em;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f7c4d8;
 }
 
 .ct-lede {
   max-width: 30em;
-  margin: 26px 0 0;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #9a9396;
+  margin: 36px 0 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #c9c1c4;
 }
 
-/* ---------- form ---------- */
+/* ---------- form: one question at a time ---------- */
 
 .ct-form {
   display: grid;
-  gap: 34px;
+  gap: 18px;
+  min-height: 330px;
+  align-content: start;
 }
 
-.ct-row {
+/* 01 / 04 and a thin bar that fills as you go */
+.ct-progress {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: #8d8d8d;
 }
 
-.ct-field {
+.ct-progress i {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #f7c4d8 calc(var(--p) * 100%), rgb(233 227 220 / 0.14) 0);
+  transition: background 0.5s ease;
+}
+
+.ct-step {
   display: grid;
-  gap: 10px;
+  gap: 22px;
+  margin-top: 18px;
+  animation: ct-step-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.ct-field > span,
-.ct-needs legend {
-  padding: 0;
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #8a8487;
+@keyframes ct-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
 }
 
-.ct-field input,
-.ct-field textarea {
+.ct-q {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.1;
+  color: #e9e3dc;
+}
+
+.ct-q .ct-script {
+  font-size: 1.15em;
+}
+
+/* a single big line to type on */
+.ct-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 6px 0 12px;
+  padding: 10px 2px 12px;
   border: 0;
-  border-bottom: 1px solid #3a3537;
+  border-bottom: 1px solid #3f393c;
   border-radius: 0;
   background: transparent;
-  color: #f3ecee;
+  color: #e9e3dc;
   font: inherit;
-  font-size: 18px;
+  font-size: clamp(20px, 1.8vw, 26px);
   outline: none;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.2s ease;
 }
 
-.ct-field textarea {
-  min-height: 108px;
-  resize: vertical;
-  line-height: 1.5;
+.ct-input.is-area {
+  min-height: 112px;
+  resize: none;
+  line-height: 1.45;
 }
 
-.ct-field textarea::placeholder {
-  color: #4f494c;
+.ct-input::placeholder {
+  color: #5f5b5d;
 }
 
-.ct-field input:focus,
-.ct-field textarea:focus {
-  border-bottom-color: #fe63a0;
+.ct-input:hover {
+  border-color: #6e6569;
 }
 
-.ct-needs {
-  margin: 0;
-  padding: 0;
-  border: 0;
+.ct-input:focus {
+  border-color: #f7c4d8;
 }
 
 .ct-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
+  clear: both;
 }
 
 .ct-chip {
-  padding: 9px 18px;
-  border: 1px solid #3a3537;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid #3f393c;
   border-radius: 999px;
-  background: transparent;
-  color: #cfc7ca;
+  background: #0f0d0e;
+  color: #e9e3dc;
   font: inherit;
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  font-size: 16px;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -181,21 +221,37 @@ html.is-contact body {
     color 0.2s ease;
 }
 
-.ct-chip:hover {
-  border-color: #fe63a0;
-  color: #fff;
+/* little cross stitch that appears when picked */
+.ct-tick {
+  display: none;
+  width: 11px;
+  height: 10px;
+  background: currentColor;
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
 }
 
+.ct-chip:hover {
+  border-color: var(--tone, #f7c4d8);
+  color: var(--tone, #f7c4d8);
+}
+
+/* picked: fills with its service colour (design pink, development blue, content cream) */
 .ct-chip.is-on {
-  border-color: #fe63a0;
-  background: #fe63a0;
+  border-color: var(--tone, #f7c4d8);
+  background: var(--tone, #f7c4d8);
   color: #0b0b0b;
 }
 
+.ct-chip.is-on .ct-tick {
+  display: block;
+}
+
 .ct-chip:focus-visible,
+.ct-prev:focus-visible,
 .ct-send:focus-visible,
 .ct-back:focus-visible {
-  outline: 2px solid #ffc1dc;
+  outline: 2px solid #f7c4d8;
   outline-offset: 3px;
 }
 
@@ -206,11 +262,30 @@ html.is-contact body {
   gap: 20px;
 }
 
+.ct-prev {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #8d8d8d;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ct-prev:hover {
+  color: #f7c4d8;
+}
+
 .ct-error {
   min-height: 1.4em;
   margin: 0;
   font-size: 14px;
-  color: #ffc1dc;
+  color: #f7c4d8;
 }
 
 .ct-send {
@@ -221,7 +296,7 @@ html.is-contact body {
   padding: 14px 28px;
   border: 0;
   border-radius: 999px;
-  background: #fe63a0;
+  background: #f7c4d8;
   color: #0b0b0b;
   font: inherit;
   font-weight: 400;
@@ -238,7 +313,7 @@ html.is-contact body {
 }
 
 .ct-send:hover {
-  box-shadow: 0 0 24px rgb(254 99 160 / 0.45);
+  box-shadow: 0 0 24px rgb(247 196 216 / 0.45);
 }
 
 .ct-send:hover span {
@@ -272,7 +347,7 @@ html.is-contact body {
 
 .ct-back {
   margin-top: 14px;
-  color: #fe63a0;
+  color: #f7c4d8;
   font-size: 14px;
   letter-spacing: 0.16em;
   text-decoration: none;
@@ -291,28 +366,19 @@ html.is-contact body {
     padding: 104px 20px 56px;
   }
 
-  .ct-row {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-
   .ct-lede {
     font-size: 15px;
   }
 
-  .ct-foot {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  .ct-send {
-    justify-content: center;
+  .ct-form {
+    min-height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ct-intro > *,
   .ct-panel,
+  .ct-step,
   .ct-done,
   .ct-pixel {
     animation: none;

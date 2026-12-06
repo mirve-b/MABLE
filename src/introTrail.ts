@@ -3,8 +3,8 @@ import { GLITCH_COLORS, PIXEL_COLOR } from "./grid/colors";
 import { GLOW_INNER, GLOW_STEP } from "./grid/constants";
 import { isCoarsePointer, pixelRatio } from "./perf";
 
-const HOT = "#FE63A0";
-const BABY = "#FFC1DC";
+const HOT = "#F7C4D8";
+const BABY = "#F1C9DA";
 const STITCH = [HOT, BABY, PIXEL_COLOR, ...GLITCH_COLORS] as const;
 
 export const INTRO_WAVE_S = 1.22;

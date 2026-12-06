@@ -1,59 +1,15 @@
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { gsap, playIn } from "../gsap";
-import { MASK_ORDER } from "../grid/masks";
-import { GridSlot } from "./GridSlot";
 import { Made, MadeTape } from "./Made";
-import type { GridPhase } from "./PixelGrid";
-import quite from "../assets/deco/quite-a-lot.png";
-import star from "../assets/deco/star.webp";
+import { isCoarsePointer, useLite } from "../perf";
 import { attachSoWriter, attachStarWriter } from "../soWriter";
 import "../sheet.css";
 import "../process.css";
 import "../footer.css";
 import { SERVICES } from "../content";
-import { Invite, ProcessSection, SiteFooter } from "./Shared";
+import { FaqLink, ProcessSection, SiteFooter, SayBubble } from "./Shared";
 
 
-function FooterMark() {
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<GridPhase>("enter");
-  const reduce = useRef(false);
-
-  useLayoutEffect(() => {
-    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce.current) setPhase("idle");
-  }, []);
-
-  return (
-    <button
-      type="button"
-      className="footer-mark"
-      aria-label="Mable. Tap to change the mark."
-      onClick={() => {
-        if (phase === "leave") return;
-        if (reduce.current) {
-          setIndex((i) => (i + 1) % MASK_ORDER.length);
-          setPhase("idle");
-          return;
-        }
-        setPhase("leave");
-      }}
-    >
-      <GridSlot
-        className="footer-mark-slot"
-        mask={MASK_ORDER[index] ?? "mable"}
-        phase={phase}
-        resetKey={index}
-        maxScale={1}
-        onEntered={() => setPhase("idle")}
-        onLeft={() => {
-          setIndex((i) => (i + 1) % MASK_ORDER.length);
-          setPhase("enter");
-        }}
-      />
-    </button>
-  );
-}
 
 /** "SO," written in sparkles by a wand as you scroll into Services. */
 function SoScribble() {
@@ -88,6 +44,7 @@ function SoScribble() {
 
 
 export function Sheet() {
+  const lite = useLite();
   const page = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -125,19 +82,6 @@ export function Sheet() {
           duration: 0.65,
           ease: "power2.out",
           scrollTrigger: playIn(".services", "top 84%"),
-        },
-      );
-      gsap.fromTo(
-        ".star-services-a, .star-services-b, .star-services-c",
-        { scale: 0.2, rotation: 36, autoAlpha: 0 },
-        {
-          scale: 1,
-          rotation: 0,
-          autoAlpha: 1,
-          stagger: 0.08,
-          duration: 0.55,
-          ease: "power2.out",
-          scrollTrigger: playIn(".services"),
         },
       );
 
@@ -226,25 +170,9 @@ export function Sheet() {
             scrollTrigger: playOn(scroller, ".weird", "top 84%"),
           },
         );
+        // FAQ pointer: the kicker, line and bow rise in
         gsap.fromTo(
-          ".invite",
-          { y: 40, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.7, ease: "power2.out", scrollTrigger: playOn(scroller, ".invite") },
-        );
-        gsap.fromTo(
-          ".invite h2, .invite p, .invite-btn, .iv-scrap img",
-          { y: 18 },
-          {
-            y: 0,
-            stagger: 0.1,
-            duration: 0.55,
-            ease: "power2.out",
-            scrollTrigger: playOn(scroller, ".invite", "top 80%"),
-          },
-        );
-        // Footer: the top band rises in, then the columns, then the colour chips pop one by one.
-        gsap.fromTo(
-          ".ft-top > *, .ft-col",
+          ".qa > *",
           { y: 22, autoAlpha: 0 },
           {
             y: 0,
@@ -252,24 +180,13 @@ export function Sheet() {
             stagger: 0.08,
             duration: 0.6,
             ease: "power2.out",
-            scrollTrigger: playOn(scroller, ".ft", "top 85%"),
-          },
-        );
-        gsap.fromTo(
-          ".ft-chip",
-          { scale: 0.3, autoAlpha: 0 },
-          {
-            scale: 1,
-            autoAlpha: 1,
-            stagger: 0.06,
-            duration: 0.35,
-            ease: "back.out(2.4)",
-            scrollTrigger: playOn(scroller, ".ft-palette", "top 92%"),
+            scrollTrigger: playOn(scroller, ".qa", "top 80%"),
           },
         );
       };
 
-      gsap.matchMedia().add("(min-width: 761px)", () => afterCopy(undefined, true));
+      // the process section animates itself now (stacked cards), so no extra process intro here
+      gsap.matchMedia().add("(min-width: 761px)", () => afterCopy(undefined, false));
       gsap.matchMedia().add("(max-width: 760px)", () => afterCopy(undefined, false));
     }, root);
 
@@ -283,10 +200,9 @@ export function Sheet() {
     <section className="sheet layer-about">
       <div className="sheet-paper">
       <section className="services" id="services">
-        <SoScribble />
-        <img className="sheet-star star-services-a" src={star} alt="" />
-        <img className="sheet-star star-services-b" src={star} alt="" />
-        <img className="sheet-star star-services-c" src={star} alt="" />
+        {/* lite: "SO," and the stars are already there, twinkling, instead of being written on scroll */}
+        {/* touch screens (tablets) skip it entirely */}
+        {!isCoarsePointer() && <SoScribble key={lite ? "still" : "write"} />}
         <div className="services-head">
           <p className="services-kicker">Services</p>
           <div className="services-title-row">
@@ -295,7 +211,7 @@ export function Sheet() {
               <br />
               actually do?
             </h2>
-            <img className="services-bubble" src={quite} alt="Quite a lot, actually!" />
+            <SayBubble className="services-bubble" caps="Quite a lot," script="actually!!" />
           </div>
         </div>
         <ol className="sv-list">
@@ -308,7 +224,7 @@ export function Sheet() {
                   <span key={tag}>{tag}</span>
                 ))}
               </p>
-              <a className="sv-go" href={`/contact?need=${service.title}`}>
+              <a className="sv-go" href={`/services/${service.slug}`}>
                 Explore the service <span aria-hidden="true">→</span>
               </a>
               <span className="sv-cross" aria-hidden="true" />
@@ -344,9 +260,9 @@ export function Sheet() {
         Explore Our work and process
       </a>
 
-      <Invite />
+      <FaqLink />
 
-      <SiteFooter mark={<FooterMark />} />
+      <SiteFooter />
     </div>
     </div>
   );

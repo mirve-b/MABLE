@@ -1,272 +1,421 @@
-/* ---------- How we work: coded process cards (an accordion of colour strips) ---------- */
+/* ---------- How we work: four step cards that pile up as you scroll ---------- */
 
-.process-deck {
-  --strip: 7.4cqw;
-  --open: 48cqw;
-  display: flex;
-  align-items: stretch;
-  container-type: inline-size;
-  aspect-ratio: 1840 / 880;
-  min-height: 420px;
-  font-family: "Avenir Next", Avenir, Outfit, sans-serif;
-  color: #121212;
-}
-
-.pc-step {
+.ps {
   position: relative;
-  flex: 0 0 var(--strip);
-  overflow: hidden;
-  background: var(--tone);
-  transition: flex-basis 0.65s cubic-bezier(0.76, 0, 0.18, 1);
+  padding: clamp(80px, 12vh, 140px) var(--edge, 110px) clamp(60px, 10vh, 120px);
+  background: #000;
+  color: #e9e3dc;
 }
 
-.pc-step.is-open {
-  flex-basis: var(--open);
-}
-
-/* The strip: number up top, title running bottom-to-top. Also the button that opens the card. */
-.pc-tab {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 1;
-  width: var(--strip);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.pc-step.is-open .pc-tab {
-  cursor: default;
-}
-
-.pc-tab:focus-visible {
-  outline: 2px solid #fe63a0;
-  outline-offset: -4px;
-}
-
-.pc-num {
-  position: absolute;
-  top: 8.4%;
-  left: 0;
-  right: 0;
-  font-family: Arapey, "Times New Roman", serif;
-  font-size: 3.15cqw;
-  line-height: 1;
+.ps-head {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 0 auto clamp(48px, 8vh, 90px);
   text-align: center;
 }
 
-.pc-label {
-  position: absolute;
-  left: 50%;
-  top: 57%;
-  font-family: Arapey, "Times New Roman", serif;
-  font-size: 2.6cqw;
-  line-height: 1;
-  letter-spacing: 0.01em;
+.ps-kicker {
+  margin: 0;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: translate(-50%, -50%) rotate(180deg);
+  color: #f7c4d8;
 }
 
-/* The open card's copy. Fixed width so it is revealed (not squashed) as the strip widens. */
-.pc-body {
+.ps-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(56px, 7.5vw, 128px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.ps-title em {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-size: 1.05em;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f7c4d8;
+}
+
+.ps-sub {
+  max-width: 30em;
+  margin: 6px 0 0;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #b9b0b3;
+}
+
+/* the pile */
+.ps-stack {
+  position: relative;
+  display: grid;
+  gap: 18vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0 6vh;
+  list-style: none;
+}
+
+.ps-card {
+  --dim: 0;
+  --push: 1;
+  position: sticky;
+  /* each card sticks a little lower than the last, so the tops of the earlier ones show above it */
+  top: calc(96px + var(--i) * 22px);
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: end;
+  min-height: min(60vh, 540px);
+  box-sizing: border-box;
+  padding: clamp(32px, 4vw, 56px);
+  border-radius: 26px;
+  background: var(--tone);
+  color: #111;
+  overflow: hidden;
+  rotate: var(--tilt);
+  transform-origin: 50% 0%;
+  scale: var(--push);
+  box-shadow:
+    0 -1px 0 rgb(233 227 220 / 0.35) inset,
+    0 30px 60px -20px rgb(0 0 0 / 0.65);
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+}
+
+/* the card underneath dims as the next one lands on it */
+.ps-card::after {
+  content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--strip);
+  inset: 0;
+  z-index: 3;
+  background: #000;
+  opacity: var(--dim);
+  pointer-events: none;
+}
+
+.ps-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* huge step number set behind the words */
+.ps-ghost {
+  position: absolute;
+  right: -0.04em;
+  top: -0.18em;
+  z-index: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(220px, 26vw, 420px);
+  line-height: 1;
+  color: rgb(17 17 17 / 0.07);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ps-left {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  width: calc(var(--open) - var(--strip));
-  box-sizing: border-box;
-  padding: 3.9cqw 3.2cqw 0 0.4cqw;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  justify-content: space-between;
+  gap: 28px;
 }
 
-.pc-step.is-open .pc-body {
-  opacity: 1;
-  transition: opacity 0.45s ease 0.28s;
-}
-
-.pc-body p {
+.ps-step {
   margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(17 17 17 / 0.6);
 }
 
-.pc-lede {
-  font-size: 2.05cqw;
-  line-height: 1.22;
+.ps-step b {
+  font-weight: 500;
+  color: #111;
 }
 
-.pc-text {
-  margin-top: 5.6cqw !important;
-  font-size: 2.02cqw;
-  line-height: 1.3;
-  letter-spacing: 0.012em;
-  text-align: justify;
+.ps-name {
+  margin: auto 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 5.4vw, 92px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
-.pc-tags {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.05cqw 1.4cqw;
-  margin: auto 0 6.6cqw;
+.ps-lede {
+  max-width: 20em;
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+}
+
+.ps-body {
+  max-width: 32em;
+  margin: 0 0 26px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: rgb(17 17 17 / 0.78);
+}
+
+/* tags as little stitched labels */
+.ps-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pc-tags li {
-  padding: 0.5cqw 0.4cqw 0.32cqw;
-  background: var(--chip);
-  color: #5a7189;
-  font-size: 1.86cqw;
-  line-height: 1.2;
-  text-align: center;
+.ps-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 12px;
+  border: 1px solid rgb(17 17 17 / 0.28);
+  border-radius: 999px;
+  background: rgb(233 227 220 / 0.28);
+  font-size: 13px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.process-folder {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  background: #dbc1cd;
+.ps-tags i {
+  display: block;
+  width: 10px;
+  height: 9px;
+  background: #111;
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
 }
 
-.pc-how {
+.ps-lemons {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 40%;
-  margin: 0;
-  font-family: Arapey, "Times New Roman", serif;
-  font-weight: 400;
-  font-size: 4.3cqw;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
+  right: 5%;
+  top: 8%;
+  width: clamp(70px, 7vw, 110px);
+  rotate: 14deg;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.25));
+  pointer-events: none;
+}
+
+.ps-note {
+  position: absolute;
+  right: 4%;
+  top: 7%;
+  width: clamp(130px, 13vw, 200px);
+  rotate: 6deg;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .ps-card {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .ps-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-card {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* ---------- FAQ pointer (end of the home page): one line that sends people to /faq ---------- */
+
+.qa {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: clamp(100px, 16vh, 180px) 0 0;
+  padding: clamp(40px, 8vh, 90px) 24px;
   text-align: center;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+}
+
+.qa-kicker {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: #121212;
+  color: rgb(233 227 220 / 0.55);
 }
 
-/* Note + lemons scale with the deck so they sit where the design has them at any width. */
-@media (min-width: 761px) {
-  .process-note {
-    right: 0.6%;
-    bottom: -7%;
-    width: 16.5%;
+.qa-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(34px, 4vw, 62px);
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #e9e3dc;
+}
+
+.qa-title em {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-size: 1.15em;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #f7c4d8;
+}
+
+/* two doors side by side, split by a hairline */
+.qa-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 720px);
+  margin-top: clamp(32px, 5vh, 52px);
+  border-top: 1px solid rgb(233 227 220 / 0.22);
+  border-bottom: 1px solid rgb(233 227 220 / 0.22);
+}
+
+.qa-door {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px 20px 24px;
+  color: #f7c4d8;
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+
+.qa-door + .qa-door {
+  border-left: 1px solid rgb(233 227 220 / 0.22);
+}
+
+.qa-door-name {
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.qa-door-name span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.qa-door-note {
+  font-size: 14px;
+  color: rgb(233 227 220 / 0.6);
+}
+
+.qa-door:hover {
+  background: rgb(247 196 216 / 0.06);
+}
+
+.qa-door:hover .qa-door-name span {
+  transform: translateX(4px);
+}
+
+.qa-door:focus-visible {
+  outline: 2px solid #f7c4d8;
+  outline-offset: -2px;
+}
+
+
+
+@media (max-width: 860px) {
+  .qa-doors {
+    grid-template-columns: 1fr;
   }
 
-  .process-lemons {
-    right: 16.5%;
-    bottom: 3%;
-    width: 5.6%;
+  .qa-door + .qa-door {
+    border-left: 0;
+    border-top: 1px solid rgb(233 227 220 / 0.22);
+  }
+
+  .qa {
+    margin-top: 120px;
+    padding: 110px 22px;
   }
 }
 
-/* ---------- phones: the strips stack into a tap-to-open list ---------- */
+/* ---------- phones: same stacked cards, sized for a small screen ---------- */
 @media (max-width: 760px) {
-  .process {
-    display: block;
-    margin: 28px 16px 64px;
+  .ps {
+    padding: 72px 16px 48px;
   }
 
-  .process-deck {
-    flex-direction: column;
-    aspect-ratio: auto;
-    min-height: 0;
+  .ps-head {
+    margin-bottom: 36px;
   }
 
-  .process-folder {
-    order: -1;
-    flex: none;
-    height: 132px;
+  .ps-title {
+    font-size: clamp(40px, 12vw, 56px);
   }
 
-  .pc-how {
-    top: 50%;
-    font-size: 34px;
-    transform: translateY(-50%);
-  }
-
-  .pc-step,
-  .pc-step.is-open {
-    flex: none;
-    transition: none;
-  }
-
-  .pc-tab {
-    position: relative;
-    inset: auto;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    height: 62px;
-    padding: 0 18px;
-    text-align: left;
-  }
-
-  .pc-num {
-    position: static;
-    font-size: 28px;
-    text-align: left;
-  }
-
-  .pc-label {
-    position: static;
-    font-size: 19px;
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
-
-  .pc-step:not(.is-open) .pc-body {
-    display: none;
-  }
-
-  .pc-body,
-  .pc-step.is-open .pc-body {
-    position: static;
-    width: auto;
-    padding: 0 18px 22px 60px;
-    opacity: 1;
-    transition: none;
-  }
-
-  .pc-lede {
-    font-size: 18px;
-  }
-
-  .pc-text {
-    margin-top: 14px !important;
+  .ps-sub {
     font-size: 15px;
-    text-align: left;
   }
 
-  .pc-tags {
+  .ps-stack {
+    gap: 12vh;
+  }
+
+  .ps-card {
+    top: calc(78px + var(--i) * 14px);
+    min-height: 0;
+    gap: 18px;
+    padding: 26px 22px 24px;
+    border-radius: 22px;
+  }
+
+
+  .ps-ghost {
+    font-size: 150px;
+  }
+
+  .ps-left {
+    gap: 14px;
+  }
+
+  .ps-name {
+    margin-top: 6px;
+    font-size: clamp(32px, 10vw, 44px);
+  }
+
+  .ps-lede {
+    font-size: 16px;
+  }
+
+  .ps-body {
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .ps-tags {
     gap: 8px;
-    margin: 18px 0 0;
   }
 
-  .pc-tags li {
-    padding: 6px 4px 5px;
-    font-size: 12px;
+  .ps-tags li {
+    padding: 6px 11px 6px 9px;
+    font-size: 11px;
   }
 
-  .process-lemons {
-    display: none;
-  }
-
-  .process-note {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    display: block;
-    width: 150px;
-    margin: 14px 4px 0 auto;
-    rotate: 6deg;
+  .ps-lemons {
+    width: 58px;
+    top: 14px;
+    right: 14px;
   }
 }

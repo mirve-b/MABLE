@@ -35,15 +35,8 @@ export function introHeight() {
   return Math.max(window.innerHeight, document.documentElement.clientHeight || 0, 1);
 }
 
+/** The MABLE splash plays once: on the very first visit to the home page (flagged in index.html). */
 export function shouldPlayIntroSplash() {
-  if (["/contact", "/faq", "/brand"].includes(window.location.pathname)) return false;
-  if (!isIntroHash(window.location.hash)) return false;
-  const view = peekView();
-  if (!view || view.path !== window.location.pathname) return true;
-  const y = Number.isFinite(view.y) ? view.y : 0;
-  return y < introHeight();
+  return document.documentElement.classList.contains("is-first") && isIntroHash(window.location.hash);
 }
 
-export function shouldPlayLogoBurst() {
-  return !shouldPlayIntroSplash();
-}

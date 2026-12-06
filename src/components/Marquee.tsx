@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef } from "react";
-import star from "../assets/deco/star.webp";
+import stitch from "../assets/pixel.svg";
 import { gsap, ScrollTrigger } from "../gsap";
 import { attachTapeGlitter } from "../tapeGlitter";
 
@@ -11,7 +11,7 @@ function Run() {
       {WORDS.map((word) => (
         <Fragment key={word}>
           <span className="marquee-word">{word}</span>
-          <img className="marquee-star" src={star} alt="" />
+          <img className="marquee-star" src={stitch} alt="" />
         </Fragment>
       ))}
     </div>
@@ -22,7 +22,6 @@ function Run() {
 export function Marquee() {
   const root = useRef<HTMLDivElement>(null);
   const glitter = useRef<HTMLCanvasElement>(null);
-
   useLayoutEffect(() => {
     const canvas = glitter.current;
     return canvas ? attachTapeGlitter(canvas) : undefined;

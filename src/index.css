@@ -1,7 +1,7 @@
 @property --pixel {
   syntax: "<color>";
   inherits: true;
-  initial-value: #ffc1dc;
+  initial-value: #f6dfe8;
 }
 
 :root {
@@ -67,8 +67,8 @@ html.is-contact .nav {
 body {
   background: var(--page-bg);
   color: var(--pixel);
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -85,34 +85,6 @@ body {
   cursor: none;
   user-select: none;
   transition: opacity 0.7s ease;
-}
-
-.splash.is-dismissing {
-  opacity: 0;
-  pointer-events: none;
-}
-
-
-.logo-burst {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  background: #000;
-  pointer-events: auto;
-  overflow: hidden;
-  --pixel: #ffc1dc;
-}
-
-.logo-burst-mark {
-  position: relative;
-  z-index: 3;
-  width: min(380px, 50vw);
-}
-
-.logo-burst .splash-grid-frame {
-  overflow: visible;
 }
 
 .splash-cluster {
@@ -151,8 +123,8 @@ body {
   top: calc(var(--row) * 10px);
   opacity: 0;
   background-color: var(--pixel);
-  -webkit-mask-image: url("./assets/pixel.svg");
-  mask-image: url("./assets/pixel.svg");
+  -webkit-mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
+  mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
@@ -166,25 +138,15 @@ body {
   animation-delay: var(--intro-delay, 0s);
 }
 
-.pixel-grid.is-idle .pixel-cross.is-on {
-  opacity: 1;
-  animation: none;
-}
-
-.pixel-grid.is-idle .pixel-cross.is-on:not(.is-glitching) {
-  background-color: var(--pixel);
-}
-
 .pixel-cross.is-leaving {
   opacity: 1;
   animation: tv-off var(--out-duration, 0.16s) steps(3, end) both;
   animation-delay: var(--out-delay, 0s);
 }
 
-.pixel-cross.is-glitching,
-.pixel-grid.is-idle .pixel-cross.is-on.is-glitching {
+.pixel-cross.is-glitching {
   opacity: 1;
-  background-color: var(--glitch-color, #fe63a0);
+  background-color: var(--glitch-color, #f1c9da);
   animation: tv-glitch 0.18s linear;
 }
 
@@ -195,7 +157,7 @@ body {
   }
   25% {
     opacity: 1;
-    background-color: #fe63a0;
+    background-color: #f1c9da;
   }
   45% {
     opacity: 0;
@@ -227,18 +189,18 @@ body {
   }
   25% {
     opacity: 1;
-    background-color: #ffc1dc;
+    background-color: #f6dfe8;
   }
   45% {
     opacity: 0;
   }
   70% {
     opacity: 1;
-    background-color: #ffc1dc;
+    background-color: #f6dfe8;
   }
   100% {
     opacity: 1;
-    background-color: #ffc1dc;
+    background-color: #f6dfe8;
   }
 }
 
@@ -249,14 +211,14 @@ body {
   }
   30% {
     opacity: 1;
-    background-color: #fe63a0;
+    background-color: #f1c9da;
   }
   50% {
     opacity: 0;
   }
   72% {
     opacity: 1;
-    background-color: #d5d0ad;
+    background-color: #e9e3dc;
   }
   100% {
     opacity: 0;
@@ -294,6 +256,23 @@ body {
   pointer-events: none;
 }
 
+/* the cursor (and its wand trail) only come on once the intro splash has finished */
+html.is-intro-lock .cursor-layer,
+html.is-intro-lock .intro-wand-slot {
+  visibility: hidden;
+}
+
+.intro-wings {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .glitch-cursor {
   position: fixed;
   top: 0;
@@ -308,7 +287,7 @@ body {
   filter:
     drop-shadow(0 0 2px #e8f1f7)
     drop-shadow(0 0 7px #a3b8c8)
-    drop-shadow(0 0 16px rgba(163, 184, 200, 0.9));
+    drop-shadow(0 0 16px rgba(200, 200, 204, 0.9));
 }
 
 .glitch-cursor.is-on {
@@ -320,8 +299,8 @@ body {
   width: 100%;
   height: 100%;
   background-color: #a3b8c8;
-  -webkit-mask-image: url("./assets/pixel.svg");
-  mask-image: url("./assets/pixel.svg");
+  -webkit-mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
+  mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
@@ -348,13 +327,6 @@ html.is-site body,
 html.is-site #root,
 html.is-site * {
   cursor: none;
-}
-
-html.is-work .wand-layer,
-html.is-after .wand-layer,
-html:has(.hero.is-team) .wand-layer,
-html:has(.hero.is-code) .wand-layer {
-  display: none !important;
 }
 
 .wand-layer {
@@ -408,11 +380,6 @@ html.is-intro-lock #root {
   touch-action: none;
 }
 
-html.is-stack-lock,
-html.is-hero-lock {
-  overscroll-behavior: none;
-}
-
 .stage {
   position: relative;
 }
@@ -464,9 +431,9 @@ html.is-hero-lock {
 }
 
 .glow-pixel {
-  background-color: #fe63a0;
-  -webkit-mask-image: url("./assets/pixel.svg");
-  mask-image: url("./assets/pixel.svg");
+  background-color: #f1c9da;
+  -webkit-mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
+  mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
@@ -475,15 +442,16 @@ html.is-hero-lock {
   mask-size: 100% 100%;
 }
 
+/* the floating sparks are little cross stitches too, not plain squares */
 .glow-spark {
-  background-color: #fe63a0;
-  box-shadow:
-    0 0 6px rgb(255 255 255 / 0.55),
-    0 0 14px 2px rgb(254 99 160 / 0.8);
+  background-color: #f1c9da;
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(241 201 218 / 0.85));
 }
 
 .glow-pixel {
-  filter: drop-shadow(0 0 6px rgb(254 99 160 / 0.85));
+  filter: drop-shadow(0 0 6px rgb(241 201 218 / 0.85));
 }
 
 .intro {
@@ -496,7 +464,7 @@ html.is-hero-lock {
   background: #000000;
   overflow: hidden;
   cursor: none;
-  --pixel: #ffc1dc;
+  --pixel: #f6dfe8;
 }
 
 .field-span .intro {
@@ -533,21 +501,21 @@ html.is-hero-lock {
 }
 
 .text-sparkle.is-cross {
-  background-color: #fe63a0;
-  -webkit-mask-image: url("./assets/pixel.svg");
-  mask-image: url("./assets/pixel.svg");
+  background-color: #f1c9da;
+  -webkit-mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
+  mask-image: var(--pixel-mask, url("./assets/pixel.svg"));
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
-  filter: drop-shadow(0 0 5px rgb(254 99 160 / 0.55));
+  filter: drop-shadow(0 0 5px rgb(241 201 218 / 0.55));
 }
 
 .text-sparkle.is-glint {
-  background-color: #ffc1dc;
-  box-shadow: 0 0 8px rgb(255 193 220 / 0.7);
+  background-color: #f6dfe8;
+  box-shadow: 0 0 8px rgb(246 223 233 / 0.7);
 }
 
 .intro-besties {
@@ -596,7 +564,7 @@ html.is-hero-lock {
   letter-spacing: 0.28em;
   text-transform: uppercase;
   text-align: center;
-  color: #d9d9d9;
+  color: #e9e3dc;
 }
 
 .intro-tagline.is-out {
@@ -634,9 +602,6 @@ html.is-hero-lock {
   }
 
   .intro-mark,
-  .logo-burst-mark {
-    width: min(360px, 92vw);
-  }
 
   .intro-tagline {
     margin-top: calc(var(--mark-scale, 0.67) * -52px);
@@ -665,7 +630,6 @@ html.is-hero-lock {
   }
 }
 
-
 /* ---------- nav jump veil ---------- */
 .nav-veil {
   position: fixed;
@@ -678,36 +642,10 @@ html.is-hero-lock {
   pointer-events: none;
 }
 
-.nav-veil-mark {
-  display: grid;
-  grid-template-columns: repeat(2, 9px);
-  gap: 4px;
-}
-
-.nav-veil-mark i {
-  display: block;
-  width: 9px;
-  height: 9px;
-  background: #fe63a0;
-  animation: veil-blink 0.36s steps(2, end) infinite;
-}
-
-.nav-veil-mark i:nth-child(2),
-.nav-veil-mark i:nth-child(3) {
-  background: #ffc1dc;
-  animation-delay: 0.18s;
-}
-
-@keyframes veil-blink {
-  50% {
-    opacity: 0.25;
-  }
-}
-
 /* ---------- site background pattern: tiny pixel squares + the odd cross stitch ---------- */
 :root {
-  --pattern-squares: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='13' y='13' width='2.5' height='2.5' fill='%23fe63a0' fill-opacity='.24'/%3E%3C/svg%3E");
-  --pattern-crosses: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='196'%3E%3Csvg x='34' y='30' width='9' height='8.1' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23fe63a0' fill-opacity='.45'/%3E%3C/svg%3E%3Csvg x='150' y='124' width='7' height='6.3' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23ffc1dc' fill-opacity='.35'/%3E%3C/svg%3E%3Csvg x='186' y='24' width='6' height='5.4' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23a3b8c8' fill-opacity='.3'/%3E%3C/svg%3E%3C/svg%3E");
+  --pattern-squares: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='13' y='13' width='2.5' height='2.5' fill='%23f1c9da' fill-opacity='.24'/%3E%3C/svg%3E");
+  --pattern-crosses: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='196'%3E%3Csvg x='34' y='30' width='9' height='8.1' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23f1c9da' fill-opacity='.45'/%3E%3C/svg%3E%3Csvg x='150' y='124' width='7' height='6.3' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23f6dfe8' fill-opacity='.35'/%3E%3C/svg%3E%3Csvg x='186' y='24' width='6' height='5.4' viewBox='0 0 92 82'%3E%3Cpath d='M10.02 19.13 65.58 73.8c2.73 1.82 5.47 1.82 9.11 1.82 5.47 0 10.02-2.73 10.02-9.11 0-4.56-.91-10.02-4.55-13.67L29.15 1.82C27.33 0 25.5 0 23.68 0 16.4 0 6.38.91 6.38 10.93c0 2.74 0 5.47 3.64 8.2ZM20.04 79.27 41.9 59.22 24.59 41.91.91 62.87C0 63.78 0 67.42 0 68.33 0 75.62 5.47 82 12.75 82c2.73 0 4.56-.91 7.29-2.73ZM70.14 36.44 89.27 19.13C91.09 17.31 92 14.58 92 11.84 92 5.47 83.8.91 77.43.91c-2.74 0-6.38 0-8.2 1.82L51.01 18.22l19.13 18.22Z' fill='%23c8c8cc' fill-opacity='.3'/%3E%3C/svg%3E%3C/svg%3E");
 }
 
 /* ---------- the Mable palette (one set, used everywhere) ----------
@@ -716,13 +654,132 @@ html.is-hero-lock {
 :root {
   --m-ink: #000000;
   --m-ink-2: #0b0a0b;
-  --m-text: #f3ecee;
+  --m-text: #e9e3dc;
   --m-muted: #9a9396;
-  --m-line: rgb(243 236 238 / 0.14);
-  --m-hot: #fe63a0;
-  --m-baby: #ffc1dc;
-  --m-mauve: #d7bdc7;
+  --m-line: rgb(233 227 220 / 0.14);
+  --m-hot: #f7c4d8;
+  --m-baby: #f7c4d8;
+  --m-mauve: #f7c4d8;
   --m-dusk: #a3b8c8;
   --m-deep: #506c82;
-  --m-butter: #d5d0ad;
+  --m-butter: #e9e3dc;
+}
+
+/* ---------- the short loader shown while the site swaps between phone and desktop ---------- */
+/* .swap-loader and .swap-stitches live in index.html so they show before any JS or CSS loads */
+
+/* editorial direction: the comic speech bubbles go monochrome so they sit in the black / blush palette */
+/* speech bubbles: an ivory oval with a little tail, serif caps over one script word */
+.say {
+  display: block;
+  aspect-ratio: 1.6;
+  height: auto;
+  container-type: inline-size;
+  rotate: -7deg;
+  pointer-events: none;
+}
+
+.say::before,
+.say::after {
+  content: "";
+  position: absolute;
+  background: #e9e3dc;
+}
+
+.say::before {
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.55);
+}
+
+/* the tail, bottom-left */
+.say::after {
+  left: 16%;
+  bottom: -9%;
+  width: 18%;
+  height: 26%;
+  clip-path: polygon(0 100%, 30% 0, 100% 10%);
+}
+
+.say-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  color: #111;
+  text-align: center;
+}
+
+.say-caps {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: 11cqi;
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.say-script {
+  margin-top: -0.12em;
+  font-family: "Pinyon Script", cursive;
+  font-size: 17cqi;
+  line-height: 1;
+  color: #f7c4d8;
+}
+
+/* ---------- type system: serif for display, 42dot Sans for reading ---------- */
+.team-title .hero-line-row,
+.sv-name,
+.ms-hero-title,
+.ms-about-heading,
+.ms-row-title,
+.ms-step-title,
+.ct-done h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+}
+
+/* small print was going grey-on-black; lift it so it reads */
+.st-copy.is-small,
+.st-kicker,
+.st-zero-sub,
+.st-progress {
+  font-weight: 400;
+}
+
+.st-copy.is-small {
+  color: rgb(233 227 220 / 0.82);
+}
+
+.st-kicker {
+  font-size: 13px;
+}
+
+/* story small print reads in sans; the drop cap stays a serif initial */
+.st-copy.is-small {
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.7;
+  text-align: left;
+  hyphens: manual;
+}
+
+.st-copy.is-dropcap::first-letter {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 3.4em;
+  margin-top: 0.08em;
+}
+
+/* ---------- lite mode (slow machines): the same site, minus five moving effects ---------- */
+/* Set by perf.ts. Lite drops: the intro MABLE burst, the cursor wand trail, the sparkle flood from the
+   intro down to the paper, and the pixel flow behind the girls. "SO," and its stars stand already written.
+   Their JS is not started in lite; this hides the layers too. visibility keeps the layout the same. */
+html.is-lite .scroll-glow-layer,
+html.is-lite .scroll-pixel-layer,
+html.is-lite .intro-trail,
+html.is-lite .tm-wave {
+  visibility: hidden !important;
+  animation: none !important;
 }

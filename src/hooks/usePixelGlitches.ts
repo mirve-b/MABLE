@@ -1,114 +1,87 @@
-import { useEffect, useState } from "react";
+import { useEffect, type RefObject } from "react";
 import { GLITCH_COLORS } from "../grid/colors";
 import { isCoarsePointer } from "../perf";
 
-export type GlitchState = {
-  color: string;
-  nonce: number;
-};
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+const pick = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]!;
 
-function rand(min: number, max: number) {
-  return min + Math.random() * (max - min);
-}
-
-function pick<T>(items: readonly T[]): T {
-  return items[Math.floor(Math.random() * items.length)]!;
-}
-
-function pickFree(pool: number[], used: Set<number>): number | null {
-  const available = pool.filter((id) => !used.has(id));
-  if (available.length === 0) return null;
-  return pick(available);
-}
-
+/**
+ * The idle glitch on the stitched MABLE mark: 2–3 cells at a time flash a palette colour for a split
+ * second. Done straight on the DOM (a class + a CSS variable on just those cells) so nothing re-renders,
+ * and it pauses whenever the mark is off screen or the tab is hidden.
+ */
 export function usePixelGlitches(
+  gridRef: RefObject<HTMLElement | null>,
   primary: number[],
   secondary: number[],
   enabled: boolean,
 ) {
-  const [glitches, setGlitches] = useState<Record<number, GlitchState>>({});
-
   useEffect(() => {
-    if (!enabled || primary.length === 0) {
-      setGlitches({});
-      return;
-    }
+    const grid = gridRef.current;
+    if (!grid || !enabled || primary.length === 0) return;
 
-    let cancelled = false;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const active = new Set<number>();
+    const cells = new Map<number, HTMLElement>();
+    grid.querySelectorAll<HTMLElement>("[data-cell]").forEach((el) => cells.set(Number(el.dataset.cell), el));
+
     const coarse = isCoarsePointer();
-    let target = coarse ? 1 : Math.random() < 0.5 ? 2 : 3;
-    let nonce = 0;
+    const active = new Set<number>();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    let target = coarse ? 1 : 2;
+    let visible = true;
+    let cancelled = false;
 
     const later = (fn: () => void, ms: number) => {
       const id = setTimeout(() => {
         timers.delete(id);
-        fn();
+        if (!cancelled) fn();
       }, ms);
       timers.add(id);
     };
 
-    const stopGlitch = (cell: number) => {
+    const pickFree = (pool: number[]) => {
+      const free = pool.filter((id) => !active.has(id));
+      return free.length ? pick(free) : null;
+    };
+
+    const stop = (cell: number) => {
       active.delete(cell);
-      setGlitches((current) => {
-        if (!(cell in current)) return current;
-        const next = { ...current };
-        delete next[cell];
-        return next;
-      });
+      cells.get(cell)?.classList.remove("is-glitching");
     };
 
-    const fill = () => {
-      if (cancelled) return;
-      while (active.size < target) {
-        const fromSecondary = Math.random() < 0.22;
-        const cell =
-          (fromSecondary ? pickFree(secondary, active) : null) ??
-          pickFree(primary, active) ??
-          pickFree(secondary, active);
-        if (cell == null) break;
-        startGlitch(cell);
-      }
-    };
-
-    const startGlitch = (cell: number) => {
-      if (cancelled || active.has(cell)) return;
+    const start = (cell: number) => {
+      const el = cells.get(cell);
+      if (!el || active.has(cell)) return;
       active.add(cell);
-      nonce += 1;
-      const color = pick(GLITCH_COLORS);
-      const token = nonce;
-      setGlitches((current) => ({
-        ...current,
-        [cell]: { color, nonce: token },
-      }));
-
-      later(() => {
-        stopGlitch(cell);
-        fill();
-      }, rand(coarse ? 140 : 90, coarse ? 360 : 280));
+      el.style.setProperty("--glitch-color", pick(GLITCH_COLORS));
+      el.classList.add("is-glitching");
+      later(() => stop(cell), rand(coarse ? 140 : 90, coarse ? 360 : 280));
     };
 
     const tick = () => {
-      if (cancelled) return;
-      if (coarse && window.scrollY > 12) {
-        later(tick, 400);
+      if (!visible || document.hidden) {
+        later(tick, 500);
         return;
       }
-      if (Math.random() < 0.28) {
-        target = coarse ? 1 : Math.random() < 0.5 ? 2 : 3;
+      if (Math.random() < 0.28) target = coarse ? 1 : Math.random() < 0.5 ? 2 : 3;
+      while (active.size < target) {
+        const cell = (Math.random() < 0.22 ? pickFree(secondary) : null) ?? pickFree(primary) ?? pickFree(secondary);
+        if (cell == null) break;
+        start(cell);
       }
-      fill();
       later(tick, rand(coarse ? 220 : 120, coarse ? 480 : 320));
     };
 
+    const io = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+    });
+    io.observe(grid);
     later(tick, 80);
 
     return () => {
       cancelled = true;
+      io.disconnect();
       timers.forEach(clearTimeout);
+      active.forEach(stop);
     };
-  }, [primary, secondary, enabled]);
-
-  return glitches;
+  }, [gridRef, primary, secondary, enabled]);
 }

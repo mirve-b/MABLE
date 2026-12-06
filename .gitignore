@@ -20,3 +20,9 @@ dist-ssr
 grid-ref.png
 export/raw
 export/preview
+
+# portal keys
+.env
+.env.*
+!.env.example
+supabase/.temp

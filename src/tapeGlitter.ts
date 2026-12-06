@@ -1,11 +1,11 @@
-import { paintGlitter } from "./glitter";
+import { WING_COLORS } from "./grid/colors";
+import { paintGlitter, fillStitch } from "./glitter";
 import { isCoarsePointer, pixelRatio } from "./perf";
 
-const HOT = "#FE63A0";
-const BABY = "#FFC1DC";
-const BRIGHT = "#FF3D8E";
+const HOT = "#F7C4D8";
+const BABY = "#F1C9DA";
 const WHITE = "#FFFFFF";
-const SPARK = [HOT, HOT, BABY, WHITE, BRIGHT, "#D7BDC7"] as const;
+const SPARK = WING_COLORS;
 
 function hash(x: number, y: number, t: number) {
   let n = (x * 374761393 + y * 668265263 + t * 1274126177) | 0;
@@ -51,7 +51,7 @@ export function attachTapeGlitter(canvas: HTMLCanvasElement) {
   // Vertical shape of the field: densest along the tapes (the middle), thinning out evenly above and below.
   const profile = (v: number) => {
     const d = Math.min(1, Math.abs(v - 0.5) / 0.5);
-    return Math.pow(1 - d, 1.5);
+    return Math.pow(1 - d, 2.4);
   };
 
   const bits: Bit[] = [];
@@ -59,7 +59,7 @@ export function attachTapeGlitter(canvas: HTMLCanvasElement) {
     const star = Math.random() < 0.4;
     let y = 0;
     for (let tries = 0; tries < 4; tries += 1) {
-      y = h * (0.15 + Math.random() * 0.7);
+      y = h * (0.28 + Math.random() * 0.44);
       if (Math.random() < profile(y / h)) break;
     }
     bits.push({
@@ -76,13 +76,7 @@ export function attachTapeGlitter(canvas: HTMLCanvasElement) {
   };
 
   const sparkle = (x: number, y: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x, y - r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.quadraticCurveTo(x, y, x, y + r);
-    ctx.quadraticCurveTo(x, y, x - r, y);
-    ctx.quadraticCurveTo(x, y, x, y - r);
-    ctx.fill();
+    fillStitch(ctx, x, y, r);
   };
 
   const paint = (time: number, dt: number) => {
@@ -92,14 +86,14 @@ export function attachTapeGlitter(canvas: HTMLCanvasElement) {
     paintGlitter(ctx, canvas.width, canvas.height, {
       time,
       flow: 0.35,
-      maxGlints: coarse ? 20 : 60,
-      density: (row, rows) => profile(row / Math.max(1, rows - 1)) * 0.62,
+      maxGlints: coarse ? 12 : 28,
+      density: (row, rows) => profile(row / Math.max(1, rows - 1)) * 0.3,
     });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.shadowBlur = 14;
 
     // Rising sparks: squares and four-point stars that blink as they float up.
-    const want = coarse ? 1 : 3;
+    const want = coarse ? 1 : 2;
     for (let i = 0; i < want; i += 1) if (Math.random() < dt * (coarse ? 10 : 14)) spawn();
     for (let i = bits.length - 1; i >= 0; i -= 1) {
       const b = bits[i]!;
@@ -140,8 +134,8 @@ export function attachTapeGlitter(canvas: HTMLCanvasElement) {
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
     frame += 1;
-    if (coarse && frame % 2) return;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    if (frame % 2) return; // 30fps: the twinkle reads the same and costs half
+    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0.033;
     last = now;
     paint(now / 1000, dt);
   };

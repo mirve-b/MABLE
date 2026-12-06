@@ -1,24 +1,18 @@
+import { WING_COLORS } from "../grid/colors";
 import { useLayoutEffect, useRef, useState } from "react";
 import arrowMark from "../assets/deco/arrow.svg";
 import mable from "../assets/deco/mable.svg";
-import star from "../assets/deco/star.webp";
 import { gsap, ScrollTrigger } from "../gsap";
 import { isCoarsePointer } from "../perf";
 import { PROJECTS } from "../content";
-import { isJumping, scrollToTarget } from "../smoothScroll";
-
-declare global {
-  interface Window {
-    __mableThaw?: () => void;
-  }
-}
+import { glideTo, isJumping } from "../scroll";
 
 const TITLE = "A Few Things We’ve Made.";
 const TITLE_REST = "#f3ecee";
 const NAME_REST = "#ffffff";
-const NAME_PINK = "#fe63a0";
+const NAME_PINK = "#e0679a";
 const COPY_REST = "#8d8d8d";
-const GLITCH = ["#A3B8C8", "#D5D0AD", "#FFC1DC", "#D9D9D9", "#D7BDC7"];
+const GLITCH = [...WING_COLORS];
 
 
 function Letters({ text, className }: { text: string; className: string }) {
@@ -78,14 +72,12 @@ export function MadeTape() {
           </div>
         ))}
       </div>
-      <img className="made-star" src={star} alt="" />
     </div>
   );
 }
 
 export function Made() {
   const made = useRef<HTMLElement>(null);
-  const unit = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const fullRef = useRef(false);
@@ -93,17 +85,8 @@ export function Made() {
 
   useLayoutEffect(() => {
     const madeEl = made.current;
-    const unitEl = unit.current;
     const listEl = list.current;
-    if (!madeEl || !unitEl || !listEl) return;
-
-    const leftover = madeEl.parentElement;
-    if (leftover?.classList.contains("pin-spacer")) leftover.replaceWith(madeEl);
-    ScrollTrigger.getById("mable-made-cover")?.kill();
-    ScrollTrigger.getById("mable-made-hold")?.kill();
-    document.documentElement.classList.remove("is-made-lock", "is-held");
-    window.__mableThaw?.();
-    window.__mableThaw = undefined;
+    if (!madeEl || !listEl) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const titleEl = madeEl.querySelector(".made-title") as HTMLElement | null;
@@ -156,6 +139,8 @@ export function Made() {
       const arrows = gsap.utils.toArray<HTMLElement>(".made-ext", listEl);
 
       if (reduce) {
+        fullRef.current = true;
+        madeEl.classList.add("is-full");
         gsap.set([titleLetters, nameGlyphs, copyGlyphs, arrows], { yPercent: 0, autoAlpha: 1 });
         gsap.set(titleLetters, { color: TITLE_REST });
         gsap.set(nameGlyphs, { color: NAME_REST });
@@ -168,11 +153,21 @@ export function Made() {
       gsap.set(copyGlyphs, { yPercent: 118, color: COPY_REST, autoAlpha: 1 });
       gsap.set(arrows, { yPercent: 118, autoAlpha: 1, filter: "none" });
 
-      // One "fire and play" timeline: when the section arrives, the frame opens to the full window,
-      // then the title and every project row glitch in. It plays on its own; scrolling back reverses it.
+      // The project rows glitch in one after another when the list arrives; scrolling back reverses it.
       const wave = gsap.timeline({ defaults: { ease: "none" }, paused: true });
-      const ROWS_AT = 0.95;
-      if (titleEl) titleLetters.forEach((letter, index) => glitchIn(wave, letter, TITLE_REST, 0.55 + index * 0.02));
+      const ROWS_AT = 0.3;
+      // The heading plays on its own, as soon as it peeks in under Services, so people can read
+      // that Work is next.
+      const titleWave = gsap.timeline({ defaults: { ease: "none" }, paused: true });
+      if (titleEl) {
+        titleLetters.forEach((letter, index) => glitchIn(titleWave, letter, TITLE_REST, index * 0.02));
+        ScrollTrigger.create({
+          trigger: titleEl,
+          start: "top 96%",
+          onEnter: () => titleWave.timeScale(1).play(),
+          onLeaveBack: () => titleWave.timeScale(1.8).reverse(),
+        });
+      }
       items.forEach((item, index) => {
         const name = item.querySelector(".made-name") as HTMLElement | null;
         const glyphs = gsap.utils.toArray<HTMLElement>(".made-glyph", item);
@@ -235,138 +230,133 @@ export function Made() {
         }
       });
 
-      const edgePx = () => {
-        const raw = getComputedStyle(document.documentElement).getPropertyValue("--edge");
-        const n = parseFloat(raw);
-        return Number.isFinite(n) ? n : 110;
-      };
-
-      let entered = false;
-      let inside = false;
-      const setFull = (on: boolean) => {
-        if (fullRef.current === on) return;
+      // Hovers (the gallery peek and the glowing arrow) only switch on once the rows have finished
+      // glitching in, and switch off again the moment they start reversing out.
+      const setReady = (on: boolean) => {
         fullRef.current = on;
         madeEl.classList.toggle("is-full", on);
         if (!on) setOpen(null);
       };
-      const gate = () => setFull(entered && inside);
+      wave.eventCallback("onComplete", () => setReady(true));
+
+      // Hold: once the section reaches the top of the screen, scrolling further down waits until every
+      // row has glitched in (scrolling back up is always allowed).
+      let started = false;
+      const holding = () =>
+        started && wave.progress() < 1 && !wave.reversed() && madeEl.getBoundingClientRect().top <= 4;
+      const onWheel = (event: WheelEvent) => {
+        if (event.deltaY > 0 && holding()) event.preventDefault();
+      };
+      let touchY = 0;
+      const onTouchStart = (event: TouchEvent) => {
+        touchY = event.touches[0]?.clientY ?? 0;
+      };
+      const onTouchMove = (event: TouchEvent) => {
+        const y = event.touches[0]?.clientY ?? touchY;
+        if (y < touchY && holding()) event.preventDefault();
+      };
+      const DOWN_KEYS = ["ArrowDown", "PageDown", "End", " "];
+      const onKey = (event: KeyboardEvent) => {
+        if (DOWN_KEYS.includes(event.key) && !(event.key === " " && event.shiftKey) && holding()) event.preventDefault();
+      };
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("keydown", onKey);
+
+      // The work section is a normal block: as tall as its projects, full width, no pinning.
+      // The heading and rows glitch in once as the list comes into view (and reverse if you scroll back up).
+      const play = ScrollTrigger.create({
+        trigger: listEl,
+        start: "top 88%",
+        onEnter: () => {
+          started = true;
+          wave.timeScale(1).play();
+        },
+        onLeaveBack: () => {
+          setReady(false);
+          wave.timeScale(1.8).reverse();
+        },
+      });
 
       gsap.matchMedia().add("(min-width: 761px)", () => {
-        ScrollTrigger.getById("mable-made-wide")?.kill();
-        ScrollTrigger.getById("mable-made-fire")?.kill();
-        ScrollTrigger.getById("mable-made-inside")?.kill();
+        // Centre the closed list in the screen by setting the top padding once (and on resize).
+        // The frame is top-anchored, so a gallery opening later grows the section downward only.
+        const frame = madeEl.querySelector<HTMLElement>(".made-frame");
+        const placeBlock = () => {
+          if (!frame || !titleEl) return;
+          const galleries = Array.from(listEl.querySelectorAll<HTMLElement>(".made-gallery"));
+          const open = galleries.reduce((sum, g) => sum + g.offsetHeight, 0);
+          const block = listEl.getBoundingClientRect().bottom - titleEl.getBoundingClientRect().top - open;
+          const navClear = (document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 60) + 28;
+          frame.style.paddingTop = `${Math.max(navClear, Math.round((window.innerHeight - block) / 2))}px`;
+        };
+        placeBlock();
+        document.fonts?.ready.then(placeBlock);
+        window.addEventListener("resize", placeBlock);
 
-        // The frame starts as a framed window and opens to fill the viewport.
-        wave.fromTo(
-          unitEl,
-          { width: () => Math.max(320, window.innerWidth - edgePx() * 2), height: "78vh", top: "0vh" },
-          { width: () => window.innerWidth, height: "100vh", top: "0vh", duration: 0.85, ease: "power3.inOut", immediateRender: true },
-          0,
-        );
-        wave.fromTo(
-          ".made-frame",
-          { borderColor: "#fe63a0" },
-          { borderColor: "#e7c9d4", duration: 0.9, ease: "power1.out", immediateRender: true },
-          0.3,
-        );
-        wave.call(() => {
-          entered = wave.reversed() ? false : true;
-          gate();
-        }, undefined, wave.duration());
-
-        // Services is the layer underneath: it sticks once its "SERVICES" label sits just under the nav,
-        // and the work section slides up over it as a new layer.
+        // Services is the layer underneath: it sticks once its first row (DESIGN) sits just under the nav,
+        // and the work section scrolls up over it.
         const sheet = madeEl.closest(".stack-root")?.querySelector<HTMLElement>(".sheet") ?? null;
-        const kicker = sheet?.querySelector<HTMLElement>(".services-kicker") ?? null;
+        const anchor = sheet?.querySelector<HTMLElement>(".sv-row") ?? sheet?.querySelector<HTMLElement>(".services-kicker") ?? null;
         const navBottom = () => {
           const nav = document.querySelector(".nav");
           return nav ? Math.round(nav.getBoundingClientRect().bottom) + 14 : 84;
         };
         const stick = () => {
-          if (!sheet || !kicker) return;
-          // Layout offset (ignores any reveal transforms still running on the heading).
+          if (!sheet || !anchor) return;
+          // layout offset (ignores any reveal transforms still running on the rows)
           let offset = 0;
-          let el: HTMLElement | null = kicker;
+          let el: HTMLElement | null = anchor;
           while (el && el !== sheet) {
             offset += el.offsetTop;
             el = el.offsetParent as HTMLElement | null;
           }
-          if (el !== sheet) offset = kicker.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+          if (el !== sheet) offset = anchor.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
           sheet.style.top = `${navBottom() - offset}px`;
         };
         stick();
         ScrollTrigger.addEventListener("refreshInit", stick);
-        const mountedAt = performance.now();
 
-        // Fire and play: the moment SERVICES reaches the nav, the work frame takes over the screen.
-        const fire = ScrollTrigger.create({
-          id: "mable-made-fire",
-          trigger: kicker ?? madeEl,
-          start: () => (kicker ? `top ${navBottom() + 2}px` : "top 60%"),
+        // Takeover: the moment the DESIGN row docks under the nav, the work section glides up over
+        // Services by itself and fills the screen (skipped right after a reload and during nav jumps).
+        const mountedAt = performance.now();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const takeover = ScrollTrigger.create({
+          trigger: anchor ?? madeEl,
+          start: () => (anchor ? `top ${navBottom() + 2}px` : "top 60%"),
           onEnter: () => {
-            wave.timeScale(1).play();
-            // Fire and play: the section glides up on its own until its top edge locks to the top of the window.
-            // (Skipped for the first moment after load, so a reload that lands past here doesn't yank the page.)
-            if (performance.now() - mountedAt < 1500 || isJumping()) return;
+            if (reduceMotion || isJumping() || performance.now() - mountedAt < 1500) return;
             const target = Math.round(madeEl.getBoundingClientRect().top + window.scrollY);
-            if (target > window.scrollY + 2) scrollToTarget(target, false, { lock: true, duration: 1.05 });
-          },
-          onLeaveBack: () => {
-            entered = false;
-            gate();
-            wave.timeScale(1.8).reverse();
-          },
-        });
-        // Hovers only wake up once the list fills the whole window (the pinned stretch).
-        const hold = ScrollTrigger.create({
-          id: "mable-made-inside",
-          trigger: madeEl,
-          start: "top top+=2",
-          end: "bottom bottom-=2",
-          onToggle: (self) => {
-            inside = self.isActive;
-            gate();
+            if (target > window.scrollY + 2) glideTo(target, 1);
           },
         });
         return () => {
           ScrollTrigger.removeEventListener("refreshInit", stick);
+          takeover.kill();
+          window.removeEventListener("resize", placeBlock);
+          if (frame) frame.style.paddingTop = "";
           if (sheet) sheet.style.top = "";
-          fire.kill();
-          hold.kill();
-          entered = false;
-          inside = false;
-          setFull(false);
-          gsap.set(unitEl, { clearProps: "width,height,top" });
         };
       });
 
-      gsap.matchMedia().add("(max-width: 760px)", () => {
-        gsap.set(unitEl, { clearProps: "width,height,marginLeft,marginRight" });
-        const fire = ScrollTrigger.create({
-          trigger: listEl,
-          start: "top 86%",
-          onEnter: () => wave.play(),
-          onLeaveBack: () => wave.reverse(),
-        });
-        fullRef.current = true;
-        madeEl.classList.add("is-full");
-        return () => {
-          fire.kill();
-          fullRef.current = false;
-          madeEl.classList.remove("is-full");
-        };
-      });
+      return () => {
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("keydown", onKey);
+        play.kill();
+        fullRef.current = false;
+        madeEl.classList.remove("is-full");
+      };
     }, madeEl);
 
-    return () => {
-      document.documentElement.classList.remove("is-made-lock", "is-held");
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, [coarse]);
 
   return (
     <section className="made" id="work" ref={made}>
-      <div className="made-unit" ref={unit}>
+      <div className="made-unit">
         <div className="made-frame">
           <h2 className="made-title">
             <span className="made-title-row">
@@ -408,8 +398,6 @@ export function Made() {
                       <a
                         className="made-ext"
                         href={project.href}
-                        target="_blank"
-                        rel="noreferrer"
                         aria-label={`Open ${project.name}`}
                         onClick={(event) => {
                           event.stopPropagation();

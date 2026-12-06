@@ -1,10 +1,21 @@
-export const PIXEL_COLOR = "#D7BDC7";
+export const PIXEL_COLOR = "#F7C4D8";
 
-export const GLITCH_COLORS = [
-  "#FE63A0",
+/**
+ * The wing palette: the pixel wings in the about story set the mix for every bit of glitter on the site.
+ * Repeats are weights: mostly baby pink and blush, a lot of white sparkle, a little rose, a touch of dusk blue.
+ */
+export const WING_COLORS = [
+  "#F7C4D8",
+  "#F7C4D8",
+  "#F7C4D8",
+  "#F1C9DA",
+  "#F1C9DA",
+  "#FFFFFF",
+  "#FFFFFF",
+  "#E0679A",
   "#A3B8C8",
-  "#D5D0AD",
-  "#D9D9D9",
 ] as const;
 
-export const PALETTE = [...GLITCH_COLORS, PIXEL_COLOR] as const;
+export const GLITCH_COLORS = WING_COLORS;
+
+export const PALETTE = WING_COLORS;

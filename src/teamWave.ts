@@ -1,12 +1,13 @@
+import { fillStitch } from "./glitter";
 import { gsap, ScrollTrigger } from "./gsap";
 import { GLITCH_COLORS, PIXEL_COLOR } from "./grid/colors";
 import { GLOW_INNER, GLOW_STEP } from "./grid/constants";
 import { isCoarsePointer, pixelRatio } from "./perf";
 
-const HOT = "#FE63A0";
-const BABY = "#FFC1DC";
+const HOT = "#F7C4D8";
+const BABY = "#F1C9DA";
 const WHITE = "#FFFFFF";
-const BRIGHT = "#FF3D8E";
+const BRIGHT = "#E0679A";
 const PASTEL = [HOT, BABY, PIXEL_COLOR, ...GLITCH_COLORS] as const;
 
 function hash(x: number, y: number, t: number) {
@@ -16,11 +17,11 @@ function hash(x: number, y: number, t: number) {
 }
 
 /**
- * A wand-style sparkle trail that swoops down the team section in a wave as you scroll,
- * like something small and magic just flew past behind the girls. Same pixel language as
+ * A wand-style sparkle trail that pours out of the tape glitter and swoops down the team section
+ * in a wave as you scroll, like something small and magic just flew past behind the girls. Same pixel language as
  * the intro cursor trail: grid-snapped squares, pink at the head, pastel flicker in the tail.
  */
-export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) {
+export function attachTeamWave(canvas: HTMLCanvasElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => undefined;
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => undefined;
@@ -28,6 +29,8 @@ export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) 
   const coarse = isCoarsePointer();
   const state = { p: 0 };
   let live = false;
+  // true while the trail is drawing itself back up into the tapes after you scroll back above it
+  let retreating = false;
   let frame = 0;
   let cssW = 1;
   let cssH = 1;
@@ -47,13 +50,7 @@ export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) 
   const sparkle = (x: number, y: number, r: number, color: string, alpha: number) => {
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, y - r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.quadraticCurveTo(x, y, x, y + r);
-    ctx.quadraticCurveTo(x, y, x - r, y);
-    ctx.quadraticCurveTo(x, y, x, y - r);
-    ctx.fill();
+    fillStitch(ctx, x, y, r);
   };
 
   const paint = (time: number) => {
@@ -111,7 +108,7 @@ export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) 
       const life = 0.38 + 0.62 * Math.pow(1 - age, 1.15);
       const n = hash(i, 3, 7);
       const tw = 0.55 + 0.45 * Math.sin(time * (2 + n * 4) + n * 20);
-      const flood = n < 0.3 ? BABY : n > 0.75 ? BRIGHT : HOT;
+      const flood = n < 0.3 ? BABY : n > 0.88 ? BRIGHT : n > 0.7 ? WHITE : HOT;
 
       const core =
         age < 0.08 ? WHITE : age < 0.3 ? (n > 0.5 ? HOT : BABY) : age < 1 ? PASTEL[Math.floor(hash(i, 5, flick) * PASTEL.length)]! : flood;
@@ -147,8 +144,8 @@ export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) 
       ctx.globalAlpha = fadeY(head);
       const pulse = 0.85 + Math.sin(time * 18) * 0.15;
       const halo = ctx.createRadialGradient(x, head, 0, x, head, 46);
-      halo.addColorStop(0, "rgba(254, 99, 160, 0.55)");
-      halo.addColorStop(1, "rgba(254, 99, 160, 0)");
+      halo.addColorStop(0, "rgba(241, 201, 218, 0.55)");
+      halo.addColorStop(1, "rgba(241, 201, 218, 0)");
       ctx.fillStyle = halo;
       ctx.fillRect(x - 46, head - 46, 92, 92);
       ctx.shadowColor = HOT;
@@ -178,20 +175,47 @@ export function attachTeamWave(canvas: HTMLCanvasElement, section: HTMLElement) 
   }
 
   const tick = (time: number) => {
-    if (!live) return;
+    if (!live && !retreating) return;
     frame += 1;
+    if (frame % 2) return; // 30fps is plenty for the trail
     paint(time);
   };
 
+  const clear = () => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+
+  // The trail runs from the tapes (the canvas top) down through the section as you scroll.
+  // Scrolling back above it, however fast, it flows back up into the tapes and only then clears,
+  // so the next pass down starts fresh. Past the bottom (off screen) it is simply wiped.
   const trigger = ScrollTrigger.create({
-    trigger: section,
-    start: "top 75%",
-    end: "bottom 10%",
+    trigger: canvas,
+    start: "top 55%",
+    end: "bottom 35%",
     onToggle: (self) => {
       live = self.isActive;
-      if (!live) paint(gsap.ticker.time);
+      if (live) retreating = false;
+    },
+    onLeave: () => {
+      gsap.killTweensOf(state);
+      clear();
+    },
+    onLeaveBack: () => {
+      retreating = true;
+      gsap.to(state, {
+        p: 0,
+        duration: 0.7,
+        ease: "power2.inOut",
+        overwrite: true,
+        onComplete: () => {
+          retreating = false;
+          clear();
+        },
+      });
     },
     onUpdate: (self) => {
+      if (!self.isActive) return;
       gsap.to(state, { p: self.progress, duration: 0.6, ease: "power2.out", overwrite: true });
     },
     onRefresh: size,

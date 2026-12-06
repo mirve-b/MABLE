@@ -1,6 +1,4 @@
 import { useLayoutEffect, useRef } from "react";
-import designCode from "../assets/deco/DESIGN X CODE.svg";
-import star from "../assets/deco/star.webp";
 import { gsap } from "../gsap";
 
 /** DESIGN X CODE slams in from oversized, the glass card slides across, captions swap — all scrubbed. */
@@ -29,7 +27,6 @@ export function Billboard() {
         0,
       );
       tl.fromTo(".billboard-card", { x: "-110vw", rotation: -6 }, { x: 0, rotation: -2, duration: 2, ease: "power2.out" }, 1.4);
-      tl.fromTo(".billboard-star-a, .billboard-star-b", { scale: 0, rotation: 90 }, { scale: 1, rotation: 0, duration: 1, stagger: 0.3 }, 2);
       tl.to(caps[0] ?? [], { autoAlpha: 0, y: -18, duration: 0.6 }, 4.4);
       tl.to(caps[1] ?? [], { autoAlpha: 1, y: 0, duration: 0.6 }, 4.7);
       tl.to(".billboard-card", { rotation: 2, duration: 1 }, 4.4);
@@ -42,9 +39,12 @@ export function Billboard() {
   return (
     <section className="billboard-section" ref={root} aria-label="Design x code">
       <div className="billboard-stage">
-        <img className="sheet-star billboard-star-a" src={star} alt="" />
-        <img className="sheet-star billboard-star-b" src={star} alt="" />
-        <img className="billboard-svg" src={designCode} alt="Design X Code" />
+        <h2 className="billboard-svg is-type" aria-label="Design x code">
+          <span>Design</span>
+          <span>
+            <em>x</em> Code
+          </span>
+        </h2>
         <div className="billboard-card">
           <div className="billboard-beat">
             <p className="billboard-card-title">

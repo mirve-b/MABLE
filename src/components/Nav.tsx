@@ -23,7 +23,7 @@ const CONTACT_PIXELS = Array.from({ length: 26 }, (_, index) => {
     delay: ((index * 0.073) % 0.92).toFixed(2),
     dur: (0.72 + (index % 4) * 0.14).toFixed(2),
     size: 4 + (index % 3) * 2,
-    color: PALETTE[index % PALETTE.length] ?? "#FE63A0",
+    color: PALETTE[index % PALETTE.length] ?? "#F7C4D8",
   };
 });
 
@@ -36,7 +36,7 @@ function NavLink({
   href: string;
   label: string;
   kind?: "contact";
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const contact = kind === "contact";
   return (
@@ -44,11 +44,7 @@ function NavLink({
       className={`nav-link${contact ? " nav-contact" : ""}`}
       href={href}
       onClick={onClick}
-      onPointerEnter={
-        contact
-          ? (event) => event.currentTarget.classList.add("is-glow")
-          : undefined
-      }
+      onPointerEnter={contact ? (event) => event.currentTarget.classList.add("is-glow") : undefined}
       onPointerLeave={
         contact
           ? (event) => event.currentTarget.classList.remove("is-glow")
@@ -116,6 +112,7 @@ function flicker(bar: HTMLElement) {
 
 export function Nav() {
   const links = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
 
   useLayoutEffect(() => {
@@ -191,16 +188,22 @@ export function Nav() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    // a tap anywhere outside the nav card closes it (taps inside the card close it via the panel)
+    const onOutside = (event: PointerEvent) => {
+      if (!bar.current?.contains(event.target as Node)) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
     document.documentElement.classList.add("nav-locked");
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onOutside);
       document.documentElement.classList.remove("nav-locked");
     };
   }, [open]);
 
   return (
-    <nav className={`nav${open ? " is-open" : ""}`}>
+    <nav className={`nav${open ? " is-open" : ""}`} ref={bar}>
       <a className="nav-brand" href="/" aria-label="Mable">
         <span className="nav-wordmark" aria-hidden="true" />
         <span className="nav-studio">Design X Code Studio</span>
@@ -215,6 +218,10 @@ export function Nav() {
             href={link.href}
             label={link.label}
             kind={"kind" in link ? link.kind : undefined}
+            // a mouse click shouldn't leave a focus box on the link (keyboard focus still shows)
+            onClick={(event) => {
+              if (event.detail) event.currentTarget.blur();
+            }}
           />
         ))}
         <div className="nav-glitch" aria-hidden="true" />
@@ -229,16 +236,20 @@ export function Nav() {
       >
         <span className="nav-icon" style={{ "--icon": `url("${menuMark}")` } as CSSProperties} />
       </button>
-      <div className="nav-panel" id="nav-panel" aria-hidden={!open}>
-        {LINKS.map((link) => (
-          <NavLink
-            key={link.href}
-            href={link.href}
-            label={link.label}
-            kind={"kind" in link ? link.kind : undefined}
-            onClick={() => setOpen(false)}
-          />
-        ))}
+      {/* phones: the menu opens inside the nav itself, which grows down into a card;
+          tapping anywhere in it (or anywhere outside it) closes it */}
+      <div className="nav-panel" id="nav-panel" aria-hidden={!open} onClick={() => setOpen(false)}>
+        <div className="nav-panel-inner">
+          {LINKS.map((link) => (
+            <NavLink
+              key={link.href}
+              href={link.href}
+              label={link.label}
+              kind={"kind" in link ? link.kind : undefined}
+              onClick={() => setOpen(false)}
+            />
+          ))}
+        </div>
       </div>
     </nav>
   );

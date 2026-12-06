@@ -1,22 +1,17 @@
+import { WING_COLORS } from "../grid/colors";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import besties from "../assets/deco/besties.webp";
 import { gsap, ScrollTrigger } from "../gsap";
 import { useSmoothGridScale } from "../hooks/useSmoothGridScale";
-import { isCoarsePointer } from "../perf";
-import { playIntroWave } from "../introTrail";
+import { isCoarsePointer, perf } from "../perf";
+import { attachWingWriter } from "../soWriter";
 import { attachTextSparkles } from "../textSparkles";
 import { PixelGrid, type GridPhase } from "./PixelGrid";
 
-const BABY_PINK = "#FFC1DC";
-const HOT_PINK = "#FE63A0";
+// the splash mark is one colour from the palette, start to finish: the light pink
+const BABY_PINK = "#F6DFE8";
 
 function noop() {}
-
-function mixPink(t: number) {
-  const clamped = Math.max(0, Math.min(1, t));
-  const ch = (from: number, to: number) => Math.round(from + (to - from) * clamped);
-  return `rgb(${ch(254, 255)}, ${ch(99, 193)}, ${ch(160, 220)})`;
-}
 
 function setIntroReady(on: boolean) {
   document.documentElement.classList.toggle("is-intro-ready", on);
@@ -51,7 +46,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
   const bestiesRef = useRef<HTMLImageElement>(null);
   const liftRef = useRef<HTMLDivElement>(null);
   const glintRef = useRef<HTMLDivElement>(null);
-  const trailRef = useRef<HTMLCanvasElement>(null);
+  const wingsRef = useRef<HTMLCanvasElement>(null);
   const [glintsOn, setGlintsOn] = useState(!reduce && !splash);
   const [glitch, setGlitch] = useState(reduce || !splash);
   // Impatient visitors: any scroll/key/tap during the splash fast-forwards it instead of being ignored.
@@ -112,8 +107,8 @@ export function Intro({ splash = true }: { splash?: boolean }) {
   useLayoutEffect(() => {
     const cluster = clusterRef.current;
     if (!cluster) return;
-    paintMark(cluster, reduce || !splash ? BABY_PINK : HOT_PINK);
-  }, [reduce, splash]);
+    paintMark(cluster, BABY_PINK);
+  }, []);
 
   useLayoutEffect(() => {
     if (phase !== "idle") return;
@@ -155,16 +150,25 @@ export function Intro({ splash = true }: { splash?: boolean }) {
 
     const showChrome = () => {
       const reveal = gsap.timeline({ onComplete: unlock });
-      reveal.to(nav, { autoAlpha: 1, duration: 0.55, ease: "power2.out" }, 0);
+      reveal.to(nav, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 0);
       reveal.set(nav, { pointerEvents: "auto" }, 0.1);
     };
 
     let tween: gsap.core.Timeline | undefined;
-    let stopWave: (() => void) | undefined;
+    let stopWings: (() => void) | undefined;
+    let wingTween: gsap.core.Tween | undefined;
     const intro = cluster.closest(".intro");
-    const trail = trailRef.current;
-    const settle = 1.8;
-    const girls = 1.16;
+    const wings = wingsRef.current;
+    // ~3s start to finish. This runs once the mark has pixelated in (PixelGrid's fast enter, ~0.76s),
+    // so after a short beat it drops into place as the girls fade in
+    const settle = 0.15;
+    const girls = 0.95;
+    // meanwhile a wand sweeps the wings in; the start of each stroke is already fading as it goes,
+    // so by the end of the sweep the wings have gone (the short fade just tidies any last glints)
+    const wingsAt = settle + 0.04;
+    const drawWings = 1.3;
+    const wingsHold = 0;
+    const wingsFade = 0.2;
 
     if (reduce || !splash) {
       if (intro instanceof HTMLElement) intro.classList.remove("is-settling");
@@ -180,37 +184,43 @@ export function Intro({ splash = true }: { splash?: boolean }) {
     } else {
       setIntroReady(false);
       if (intro instanceof HTMLElement) intro.classList.add("is-settling");
-      paintMark(cluster, HOT_PINK, true);
+      paintMark(cluster, BABY_PINK, true);
       gsap.set(slot, { y: 0 });
       gsap.set(photo, { opacity: 0 });
       gsap.set(nav, { autoAlpha: 0, pointerEvents: "none" });
-      const shade = { t: 0 };
-      tween = gsap.timeline({ delay: 0.12 });
-      tween.to(
-        shade,
-        {
-          t: 1,
-          duration: settle,
-          ease: "power2.inOut",
-          onUpdate() {
-            paintMark(cluster, mixPink(shade.t), true);
-          },
-        },
-        0,
-      );
+      tween = gsap.timeline({ delay: 0.06 });
+      // one clean move: the mark glides down while the girls fade in; it only starts to glitch
+      // once it has landed
+      tween.to(photo, { opacity: 1, duration: girls, ease: "power2.out" }, settle);
+      tween.to(slot, { y: drop, duration: girls, ease: "power3.inOut" }, settle);
+      if (wings) {
+        gsap.set(wings, { opacity: 1 });
+        tween.add(() => {
+          stopWings?.();
+          stopWings = attachWingWriter(wings, photo, drawWings, (t) => {
+            wingTween = t;
+            if (hurry.current.wanted) t.timeScale(4);
+          });
+        }, wingsAt);
+        tween.to(wings, { opacity: 0, duration: wingsFade, ease: "power1.out" }, wingsAt + drawWings + wingsHold - 0.1);
+        tween.add(() => {
+          stopWings?.();
+          stopWings = undefined;
+        }, wingsAt + drawWings + wingsHold + wingsFade);
+      }
       tween.add(() => {
-        paintMark(cluster, BABY_PINK, true);
         if (intro instanceof HTMLElement) intro.classList.remove("is-settling");
         clearLockedPixels(cluster);
         paintMark(cluster, BABY_PINK);
         setGlitch(true);
-        if (trail) stopWave = playIntroWave(trail);
-      }, settle);
-      tween.to(photo, { opacity: 1, duration: girls, ease: "power2.out" }, settle);
-      tween.to(slot, { y: drop, duration: girls, ease: "power3.inOut" }, settle);
-      tween.add(showChrome, settle + girls + 0.28);
+      }, settle + girls);
+      // scrolling and the cursor come on once the wings have gone and everything has settled
+      tween.add(showChrome, Math.max(settle + girls + 0.15, wingsAt + drawWings - 0.05));
       const fast = tween;
-      hurry.current.run = () => fast.timeScale(4);
+      hurry.current.run = () => {
+        fast.timeScale(4);
+        wingTween?.timeScale(4);
+      };
       if (hurry.current.wanted) fast.timeScale(4);
     }
 
@@ -225,7 +235,8 @@ export function Intro({ splash = true }: { splash?: boolean }) {
     return () => {
       photo.removeEventListener("load", onPlace);
       window.removeEventListener("resize", onPlace);
-      stopWave?.();
+      stopWings?.();
+      if (wings) gsap.set(wings, { opacity: 0 });
       hurry.current.run = undefined;
       tween?.kill();
       gsap.killTweensOf([photo, nav, slot]);
@@ -259,7 +270,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
     const hero = document.querySelector(".hero");
     if (!lift || !photo || !hero) return;
 
-    const flashes = ["#FE63A0", "#FFC1DC", "#A3B8C8", "#D5D0AD", "#D9D9D9", "#D7BDC7"];
+    const flashes = [...WING_COLORS];
     const pixels = gsap.utils.toArray<HTMLElement>(".pixel-cross.is-on", lift);
     const letters = gsap.utils.toArray<HTMLElement>(".intro-letter", lift);
     const bursts = [...pixels, ...letters].map((el, index) => {
@@ -271,7 +282,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
         letter,
         dx: Math.cos(angle) * dist,
         dy: Math.sin(angle) * dist * 0.55 - (letter ? 36 : 60),
-        flash: flashes[index % flashes.length] ?? "#FE63A0",
+        flash: flashes[index % flashes.length] ?? "#F1C9DA",
       };
     });
 
@@ -331,6 +342,11 @@ export function Intro({ splash = true }: { splash?: boolean }) {
           if (p >= 0.64) {
             scattered = true;
             const t = Math.min(1, (p - 0.64) / 0.18);
+            // lite mode and touch screens: no burst, the mark just fades away where it is
+            if (perf.lite || coarse) {
+              lift.style.opacity = String(1 - t);
+              return;
+            }
             const q = coarse ? Math.round(t * 10) : -1;
             if (coarse && q === lastBurst) return;
             lastBurst = q;
@@ -349,6 +365,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
           } else if (scattered) {
             scattered = false;
             lastBurst = -1;
+            lift.style.opacity = "";
             for (let i = 0; i < bursts.length; i += 1) {
               const el = bursts[i]!.el;
               el.style.transform = "";
@@ -369,7 +386,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
 
   return (
     <section className="intro" aria-label="Intro">
-      <canvas className="intro-trail" ref={trailRef} aria-hidden="true" />
+      <canvas className="intro-wings" ref={wingsRef} aria-hidden="true" />
       <div className="intro-wand-slot" aria-hidden="true" />
       <div className="intro-glints" ref={glintRef} />
       <img
@@ -384,6 +401,7 @@ export function Intro({ splash = true }: { splash?: boolean }) {
             <div className="splash-grid-frame" ref={frameRef}>
               <PixelGrid
                 mask="mable"
+                pace={splash ? "fast" : "normal"}
                 phase={phase}
                 glitch={glitch}
                 onEntered={onEntered}

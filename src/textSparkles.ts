@@ -1,7 +1,8 @@
+import { WING_COLORS } from "./grid/colors";
 import { gsap } from "./gsap";
 import { isCoarsePointer } from "./perf";
 
-const COLORS = ["#FE63A0", "#FFC1DC", "#D7BDC7", "#D9D9D9", "#D5D0AD"] as const;
+const COLORS = WING_COLORS;
 
 function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
@@ -75,8 +76,8 @@ type SparkleOpts = {
 export function attachTextSparkles({ field, anchor, live, density, halo, around }: SparkleOpts) {
   const coarse = isCoarsePointer();
   const intro = density === "intro";
-  // Phones keep sparkles still: no twinkling text sparkles outside the intro splash.
-  if (coarse && !intro) return () => undefined;
+  // Touch screens (tablets, and phones on the desktop site): no text sparkles at all.
+  if (coarse) return () => undefined;
   let cancelled = false;
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {

@@ -1,11 +1,10 @@
+import { SayBubble } from "./Shared";
 import { useLayoutEffect, useRef } from "react";
 import ashoo from "../assets/deco/ashoo.webp";
-import bubble from "../assets/deco/bubble.webp";
 import mirve from "../assets/deco/mirve.webp";
-import star from "../assets/deco/star.webp";
 import { gsap } from "../gsap";
-import { PINK, riseLetters } from "../heroPlay";
-import { isCoarsePointer } from "../perf";
+import { PINK, riseLetters } from "../letters";
+import { isCoarsePointer, useLite } from "../perf";
 import { attachTeamWave } from "../teamWave";
 
 const TITLE = "Meet the troublemakers.";
@@ -13,13 +12,15 @@ const TITLE = "Meet the troublemakers.";
 export function Team() {
   const root = useRef<HTMLElement>(null);
   const waveRef = useRef<HTMLCanvasElement>(null);
+  const lite = useLite();
 
   useLayoutEffect(() => {
     const section = root.current;
     const canvas = waveRef.current;
-    if (!section || !canvas) return;
-    return attachTeamWave(canvas, section);
-  }, []);
+    // lite and touch screens (tablets): no pixel flow behind the girls
+    if (!section || !canvas || lite || isCoarsePointer()) return;
+    return attachTeamWave(canvas);
+  }, [lite]);
 
   useLayoutEffect(() => {
     const section = root.current;
@@ -36,14 +37,13 @@ export function Team() {
       });
       riseLetters(letters, 0, title, coarse);
 
-      // The besties rise into frame with the scroll; the star turns slowly behind them.
+      // The besties rise into frame with the scroll.
       const rise = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: { trigger: section, start: "top 90%", end: "top 10%", scrub: 0.6 },
       });
       rise.fromTo(".tm-ayesha", { yPercent: 22, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1 }, 0);
       rise.fromTo(".tm-mirve", { yPercent: 28, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1 }, 0.06);
-      rise.fromTo(".tm-star", { rotation: -40, scale: 0.6, autoAlpha: 0 }, { rotation: 0, scale: 1, autoAlpha: 1 }, 0.1);
       rise.fromTo(".tm-copy.is-ayesha", { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0 }, 0.5);
       rise.fromTo(".tm-copy.is-mirve", { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0 }, 0.42);
 
@@ -83,10 +83,9 @@ export function Team() {
       </h2>
 
       <div className="tm-comp">
-        <img className="tm-star" src={star} alt="" />
         <img className="tm-figure tm-mirve" src={mirve} alt="Mirvé" />
         <img className="tm-figure tm-ayesha" src={ashoo} alt="Ayesha" />
-        <img className="tm-bubble" src={bubble} alt="The iconic besties." />
+        <SayBubble className="tm-bubble" caps="The iconic" script="besties." />
 
         <div className="tm-copy is-ayesha">
           <p className="tm-name">Ayesha</p>

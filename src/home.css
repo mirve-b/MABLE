@@ -3,19 +3,6 @@
    Loaded after hero.css / sheet.css so these rules win.
 ------------------------------------------------------------------- */
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
 /* scattered intro pixels and off-frame collage scraps must never widen the page */
 .stage {
   overflow-x: clip;
@@ -62,7 +49,7 @@ html.lenis body {
   font-size: clamp(13px, 1.2vw, 19px);
   letter-spacing: 0.2em;
   line-height: 1.5;
-  color: #f3b4cf;
+  color: #f7c4d8;
 }
 
 .hero-cue {
@@ -73,10 +60,10 @@ html.lenis body {
   display: grid;
   justify-items: center;
   gap: 12px;
-  color: #d7bdc7;
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
-  font-size: 11px;
+  color: #e9e3dc;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
   letter-spacing: 0.32em;
   text-decoration: none;
   text-transform: uppercase;
@@ -87,9 +74,9 @@ html.lenis body {
   display: block;
   width: 12px;
   height: 11px;
-  background-color: #fe63a0;
-  -webkit-mask: url("./assets/pixel.svg") center / 100% 100% no-repeat;
-  mask: url("./assets/pixel.svg") center / 100% 100% no-repeat;
+  background-color: #f7c4d8;
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / 100% 100% no-repeat;
   animation: cue-drop 1.4s steps(4, end) infinite;
 }
 
@@ -108,8 +95,8 @@ html.lenis body {
 }
 
 /* ---------- sky mirror ----------
-   The hero sky fades black → #782344 over its bottom 38%; this band is its reflection,
-   #782344 → black, sitting under the skyline. The skyline canvas already paints a mirrored
+   The hero sky fades black → #4a3b41 over its bottom 38%; this band is its reflection,
+   #4a3b41 → black, sitting under the skyline. The skyline canvas already paints a mirrored
    lower half — the hero layer (z 2) sits above this band (z 1) so those squares show on it. */
 
 .sky-mirror {
@@ -118,8 +105,8 @@ html.lenis body {
   height: 16vh;
   height: 16svh;
   margin-top: -1px;
-  /* the pink stops softly right at the pixel border's middle */
-  background: linear-gradient(to bottom, #782344 0, rgb(120 35 68 / 0.45) 22px, rgb(120 35 68 / 0.12) 52px, #000000 84px);
+  /* below the black pixel skyline it's plain black */
+  background: #000;
   pointer-events: none;
 }
 
@@ -131,8 +118,9 @@ html.lenis body {
   display: grid;
   place-items: center;
   height: clamp(180px, 28vh, 290px);
-  margin-top: 0;
-  margin-bottom: 0;
+  /* breathing room: the story's last step and the next section don't touch the glitter */
+  margin-top: clamp(90px, 16vh, 180px);
+  margin-bottom: clamp(60px, 10vh, 120px);
   overflow: hidden;
   overflow-x: clip;
   overflow-y: visible;
@@ -144,10 +132,10 @@ html.lenis body {
 .marquee-glitter {
   position: absolute;
   left: 0;
-  top: -110px;
+  top: -60px;
   z-index: 0;
   width: 100%;
-  height: calc(100% + 220px);
+  height: calc(100% + 120px);
   pointer-events: none;
 }
 
@@ -156,7 +144,7 @@ html.lenis body {
   width: 120vw;
   overflow: hidden;
   padding: 0.36em 0 0.3em;
-  font-family: "42dot Sans", "Arial Black", sans-serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 800;
   font-size: clamp(18px, 2.7vw, 44px);
   line-height: 1;
@@ -165,7 +153,7 @@ html.lenis body {
 
 .marquee-band.is-pink {
   z-index: 2;
-  background: #fe63a0;
+  background: #e0679a;
   color: #0b0b0b;
   transform: rotate(-3deg);
   box-shadow: 0 6px 0 #0b0b0b;
@@ -174,9 +162,9 @@ html.lenis body {
 .marquee-band.is-ink {
   z-index: 1;
   background: #0b0b0b;
-  color: #ffc1dc;
-  border-top: 2px solid #ffc1dc;
-  border-bottom: 2px solid #ffc1dc;
+  color: #a3b8c8;
+  border-top: 2px solid #a3b8c8;
+  border-bottom: 2px solid #a3b8c8;
   transform: rotate(3.4deg);
 }
 
@@ -259,12 +247,15 @@ html.lenis body {
 }
 
 .tm-wave {
+  /* starts up behind the tapes (the marquee's bottom margin + half its height above the section),
+     so the trail grows straight out of the tape glitter instead of from empty black */
+  --reach-up: calc(clamp(60px, 10vh, 120px) + clamp(180px, 28vh, 290px) / 2);
   position: absolute;
   left: 0;
-  top: 0;
+  top: calc(-1 * var(--reach-up));
   z-index: 0;
   width: 100%;
-  height: calc(100% + 30vh);
+  height: calc(100% + 30vh + var(--reach-up));
   pointer-events: none;
 }
 
@@ -285,17 +276,6 @@ html.lenis body {
 .tm-comp > * {
   position: absolute;
   margin: 0;
-}
-
-.tm-star {
-  left: 25%;
-  top: 15%;
-  z-index: 0;
-  width: 49%;
-  height: auto;
-  opacity: 0.75;
-  pointer-events: none;
-  user-select: none;
 }
 
 .tm-figure {
@@ -351,8 +331,8 @@ html.lenis body {
 }
 
 .tm-name {
-  color: #f7f4f2;
-  font-family: Arapey, "Times New Roman", serif;
+  color: #e9e3dc;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 400;
   font-size: clamp(28px, 5.8cqw, 60px);
   line-height: 1;
@@ -363,23 +343,25 @@ html.lenis body {
   width: 100%;
   box-sizing: border-box;
   padding: 1.4cqw 2cqw 1.6cqw;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: 2px solid #000000;
   border-radius: 10px;
-  background: rgb(38 36 38 / 0.82);
-  color: #e9e6e7;
-  font-family: "42dot Sans", "Helvetica Neue", sans-serif;
+  background: rgb(10 8 10 / 0.42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  color: #e9e3dc;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
   font-weight: 400;
-  font-size: clamp(11px, 2cqw, 18px);
+  font-size: clamp(13px, 2cqw, 18px);
   line-height: 1.35;
 }
 
 .tm-copy .tm-role {
   margin-top: 1.8cqw;
-  color: #ecc3d3;
-  font-family: Barrio, system-ui, sans-serif;
-  font-size: clamp(13px, 2.7cqw, 26px);
+  color: #f7c4d8;
+  font-family: "Pinyon Script", cursive;
+  font-size: clamp(18px, 3.4cqw, 34px);
   line-height: 1.05;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 /* ---------- design x code billboard ---------- */
@@ -415,31 +397,40 @@ html.lenis body {
   will-change: transform, opacity;
 }
 
+/* the billboard set in type: editorial serif caps with a calligraphy "x" */
+.billboard-section .billboard-svg.is-type {
+  display: grid;
+  justify-items: center;
+  width: auto;
+  max-height: none;
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: min(21vw, 46vh);
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f7c4d8;
+}
+
+.billboard-svg.is-type em {
+  font-family: "Pinyon Script", cursive;
+  font-style: normal;
+  font-size: 0.9em;
+  text-transform: none;
+  color: #f7c4d8;
+}
+
 .billboard-section .billboard-card {
   z-index: 3;
-  width: min(760px, 88vw);
-  border: 3px solid #0b0b0b;
-  background: rgb(10 8 10 / 0.78);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 8px 8px 0 #fe63a0;
+  width: min(600px, 82vw);
+  padding: 20px 32px 18px;
+  border: 2px solid #000000;
+  background: rgb(10 8 10 / 0.42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: none;
   will-change: transform;
-}
-
-.billboard-section .sheet-star {
-  z-index: 4;
-}
-
-.billboard-section .billboard-star-a {
-  left: 8%;
-  top: 18%;
-  width: clamp(48px, 6vw, 96px);
-}
-
-.billboard-section .billboard-star-b {
-  right: 8%;
-  bottom: 14%;
-  width: clamp(30px, 3.4vw, 56px);
 }
 
 .billboard-section.is-still {
@@ -501,44 +492,35 @@ html.lenis body {
   padding-bottom: 56px;
 }
 
-/* Work: a pinned stretch where the list fills the whole window, so people can browse the projects. */
+/* Work: a normal, full-width section, exactly as tall as its projects (it grows as projects are added).
+   On desktop it scrolls up over the Services layer, which sticks underneath (top is set in Made.tsx). */
 @media (min-width: 761px) {
-  .made {
-    height: 190vh;
-  }
-
-  /* Services is the bottom layer: it sticks (top set in JS) while the work section slides over it. */
   .stack-root .sheet {
     position: sticky;
     z-index: 1;
   }
 
-  .made .made-unit {
-    position: sticky;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    /* Centred on the page even while wider than its container. */
-    margin: 0 0 0 50%;
-    translate: -50% 0;
+  /* one full screen, heading + list centred in it; it only grows past the screen when a hovered
+     project opens its gallery and needs the room. No pinning: scroll on and it just moves away. */
+  /* the top spacing is set in Made.tsx so the closed list looks centred; the block itself is anchored
+     to the top, so opening a project's gallery only pushes the rows below it down, never the ones above */
+  .made .made-frame {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    justify-content: flex-start;
+    padding: clamp(88px, 12vh, 120px) clamp(24px, 4vw, 64px) clamp(48px, 8vh, 96px);
+    border-width: 1px 0 0;
   }
 
-  .made .made-frame {
-    height: 100%;
-    min-height: 0;
-    padding: clamp(64px, 11vh, 110px) clamp(24px, 4vw, 64px) 24px;
+  .made .made-body {
+    flex: 0 0 auto;
   }
 
   .made.is-full .made-item:hover .made-gallery,
   .made.is-full .made-item.is-on .made-gallery {
     max-height: min(300px, 30vh);
-  }
-
-  .made .made-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-bottom: 6vh;
   }
 }
 
@@ -547,95 +529,21 @@ html.lenis body {
   padding: clamp(80px, 12vh, 140px) 0 clamp(80px, 12vh, 140px);
 }
 
-.service-cards {
-  gap: clamp(20px, 2.6vw, 40px);
-}
-
 /* clean dark cards: thin pastel outline, a polka-dot strip, pixel corner */
-.service-card {
-  --tone: #fe63a0;
-  overflow: hidden;
-  padding: 44px 26px 30px;
-  border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
-  border-radius: 16px;
-  background: #0b0a0b;
-  transition:
-    translate 0.35s cubic-bezier(0.2, 0.9, 0.2, 1),
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
 
-.service-card:nth-child(2) {
-  --tone: #a3b8c8;
-}
-
-.service-card:nth-child(3) {
-  --tone: #d5d0ad;
-}
-
-.service-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 22px;
-  background-image: radial-gradient(color-mix(in srgb, var(--tone) 70%, transparent) 1.5px, transparent 2px);
-  background-size: 11px 11px;
-  background-position: 3px 4px;
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.service-card::after {
-  content: "";
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 10px;
-  height: 9px;
-  background-color: var(--tone);
-  -webkit-mask: url("./assets/pixel.svg") center / 100% 100% no-repeat;
-  mask: url("./assets/pixel.svg") center / 100% 100% no-repeat;
-  pointer-events: none;
-}
-
-.service-card .service-title {
-  color: var(--tone);
-}
-
-.service-card .service-detail {
-  border: 1px solid var(--tone);
-  background: transparent;
-  color: var(--tone);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .service-card:hover {
-    translate: 0 -6px;
-    border-color: var(--tone);
-    box-shadow: 0 18px 50px -18px var(--tone);
-  }
-
-  .service-card .service-detail:hover {
-    background: var(--tone);
-    color: #0b0b0b;
-  }
-}
-
-/* ---------- the ending: weird manifesto + invite note ---------- */
+/* ---------- the ending: weird manifesto ---------- */
 
 .weird {
   margin: clamp(80px, 14vh, 160px) auto 0;
   max-width: 980px;
   padding: 0 24px;
-  color: #d7bdc7;
+  color: #e9e3dc;
 }
 
 .weird .weird-title {
   margin: 0 0 28px;
-  color: #fe63a0;
-  font-family: Barrio, system-ui, sans-serif;
+  color: #f7c4d8;
+  font-family: "Pinyon Script", cursive;
   font-size: clamp(34px, 5.4vw, 84px);
   letter-spacing: 0.01em;
   line-height: 1;
@@ -649,147 +557,6 @@ html.lenis body {
   letter-spacing: 0.02em;
 }
 
-/* invite: a scrapbook spread on plain black, the same paper + stickers as the collage */
-.invite {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 80px);
-  max-width: 1120px;
-  margin: clamp(100px, 16vh, 180px) auto 0;
-  padding: 0 clamp(24px, 5vw, 64px);
-  border: 0;
-  border-radius: 0;
-  background: none;
-  text-align: left;
-  color: var(--m-text);
-}
-
-.invite h2 {
-  margin: 0;
-  font-family: Outfit, sans-serif;
-  font-weight: 200;
-  font-size: clamp(30px, 4.2vw, 62px);
-  line-height: 1.08;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--m-text);
-}
-
-.invite h2 em {
-  font-style: normal;
-  color: var(--m-hot);
-}
-
-.invite p {
-  margin: 26px 0 0;
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
-  font-size: clamp(16px, 1.4vw, 20px);
-  line-height: 1.6;
-  color: var(--m-mauve);
-}
-
-.invite-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 34px;
-  padding: 13px 28px 14px;
-  border-radius: 999px;
-  background: var(--m-hot);
-  color: #0b0b0b;
-  font-family: Outfit, sans-serif;
-  font-weight: 300;
-  font-size: clamp(14px, 1.1vw, 16px);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    background-color 0.2s ease,
-    translate 0.2s ease;
-}
-
-.invite-btn > span[aria-hidden] {
-  transition: translate 0.25s ease;
-}
-
-.invite-btn:hover {
-  background: var(--m-baby);
-  translate: 0 -2px;
-  box-shadow: none;
-}
-
-.invite-btn:hover > span[aria-hidden] {
-  translate: 5px 0;
-}
-
-/* the paper pile */
-.iv-scrap {
-  position: relative;
-  display: block;
-  aspect-ratio: 1 / 0.95;
-  container-type: inline-size;
-}
-
-.iv-scrap img {
-  position: absolute;
-  display: block;
-  height: auto;
-  filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.6));
-  user-select: none;
-  transition:
-    rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.iv-sticky {
-  right: 0;
-  top: 2%;
-  width: 46%;
-  rotate: 9deg;
-}
-
-.iv-note {
-  left: 2%;
-  top: 10%;
-  width: 84%;
-  rotate: -5deg;
-}
-
-.iv-button {
-  left: 0;
-  bottom: 4%;
-  width: 17%;
-  rotate: -12deg;
-}
-
-.iv-star {
-  right: 6%;
-  bottom: 8%;
-  width: 14%;
-  rotate: 12deg;
-}
-
-.iv-scrap:hover .iv-note {
-  rotate: -2deg;
-  translate: 0 -6px;
-}
-
-.iv-scrap:hover .iv-sticky {
-  rotate: 14deg;
-  translate: 8px -4px;
-}
-
-.iv-scrap:hover .iv-star {
-  rotate: 30deg;
-}
-
-.iv-scrap:focus-visible {
-  outline: 2px solid var(--m-baby);
-  outline-offset: 8px;
-}
 
 /* ---------- phones ---------- */
 
@@ -821,23 +588,6 @@ html.lenis body {
     margin-top: 0;
   }
 
-  .invite {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    margin: 90px 0 0;
-    padding: 0 22px;
-  }
-
-  .invite h2 {
-    font-size: clamp(26px, 7.4vw, 36px);
-  }
-
-  .iv-scrap {
-    width: min(100%, 360px);
-    justify-self: center;
-  }
-
-
   .team-section .team-title .hero-line {
     font-size: clamp(20px, 5.8vw, 30px);
     letter-spacing: 0.12em;
@@ -847,12 +597,6 @@ html.lenis body {
   .tm-comp {
     width: 100vw;
     aspect-ratio: 375 / 560;
-  }
-
-  .tm-star {
-    left: 12%;
-    top: 30%;
-    width: 76%;
   }
 
   .tm-mirve {
@@ -923,7 +667,7 @@ html.lenis body {
   margin: clamp(48px, 8vh, 88px) 0 0;
   padding: 0;
   list-style: none;
-  font-family: Outfit, sans-serif;
+  font-family: "42dot Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
 }
 
 .sv-row {
@@ -946,7 +690,7 @@ html.lenis body {
   right: 0;
   top: 0;
   height: 1px;
-  background: rgb(243 236 238 / 0.16);
+  background: rgb(233 227 220 / 0.16);
   transform: scaleX(var(--line));
   transform-origin: left;
 }
@@ -992,7 +736,7 @@ html.lenis body {
   line-height: 1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #f3ecee;
+  color: #e9e3dc;
   transform-origin: left center;
   transition:
     color 0.3s ease,
@@ -1062,8 +806,8 @@ html.lenis body {
   width: 100%;
   aspect-ratio: 92 / 82;
   background-color: var(--tone);
-  -webkit-mask: url("./assets/pixel.svg") center / contain no-repeat;
-  mask: url("./assets/pixel.svg") center / contain no-repeat;
+  -webkit-mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
+  mask: var(--pixel-mask, url("./assets/pixel.svg")) center / contain no-repeat;
   opacity: 0.35;
   transition:
     background-color 0.3s ease,
@@ -1073,7 +817,7 @@ html.lenis body {
 
 @media (hover: hover) and (pointer: fine) {
   .sv-row:hover::after,
-  .sv-row:focus-within::after {
+  .sv-row:has(:focus-visible)::after {
     clip-path: inset(0 0 0 0);
   }
 
@@ -1083,27 +827,27 @@ html.lenis body {
   }
 
   .sv-row:hover .sv-name,
-  .sv-row:focus-within .sv-name {
+  .sv-row:has(:focus-visible) .sv-name {
     color: #0b0b0b;
     scale: 1.06;
   }
 
   .sv-row:hover .sv-n,
   .sv-row:hover .sv-tags,
-  .sv-row:focus-within .sv-n,
-  .sv-row:focus-within .sv-tags {
+  .sv-row:has(:focus-visible) .sv-n,
+  .sv-row:has(:focus-visible) .sv-tags {
     color: #0b0b0b;
   }
 
   .sv-row:hover .sv-cross,
-  .sv-row:focus-within .sv-cross {
+  .sv-row:has(:focus-visible) .sv-cross {
     background-color: #0b0b0b;
     opacity: 1;
     rotate: 90deg;
   }
 
   .sv-row:hover .sv-go,
-  .sv-row:focus-within .sv-go {
+  .sv-row:has(:focus-visible) .sv-go {
     max-width: 280px;
     margin-left: 0;
     padding: 12px 22px;
@@ -1146,13 +890,13 @@ html.lenis body {
     }
 
     .sv-row:hover .sv-tags,
-    .sv-row:focus-within .sv-tags {
+    .sv-row:has(:focus-visible) .sv-tags {
       clip-path: inset(0 0 100% 0);
       translate: 0 -10px;
     }
 
     .sv-row:hover .sv-go,
-    .sv-row:focus-within .sv-go {
+    .sv-row:has(:focus-visible) .sv-go {
       translate: 0 0;
       pointer-events: auto;
       transition-delay: 0.08s;
@@ -1215,7 +959,7 @@ html.lenis body {
 
   /* on a filled row the outlined button flips to ink so it stays visible */
   .sv-row:hover .sv-go,
-  .sv-row:focus-within .sv-go {
+  .sv-row:has(:focus-visible) .sv-go {
     max-width: none;
     margin: 6px 0 0;
     padding: 9px 16px;
